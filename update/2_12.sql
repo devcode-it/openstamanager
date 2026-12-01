@@ -163,3 +163,6 @@ INSERT INTO `zz_api_resources` (`version`, `type`, `resource`, `class`, `enabled
 INSERT INTO `zz_tasks_lang` (`id_lang`, `id_record`, `title`) VALUES
 (1, (SELECT `id` FROM `zz_tasks` WHERE `name`='Pagamento automatico'), 'Pagamento automatico'),
 (2, (SELECT `id` FROM `zz_tasks` WHERE `name`='Pagamento automatico'), 'Automatic payment');
+
+-- Widget "Debiti verso fornitori": apertura pop-up con elenco delle rate che compongono l'importo
+UPDATE `zz_widgets` SET `more_link` = './modules/fatture/widgets/debiti.php', `more_link_type` = 'popup' WHERE `zz_widgets`.`name` = 'Debiti verso fornitori';

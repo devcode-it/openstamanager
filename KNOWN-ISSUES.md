@@ -1,16 +1,102 @@
 # Problematiche Note - OpenSTAManager
 
-Questo documento raccoglie e documenta le problematiche del gestionale OpenSTAManager che sono già state identificate e risolte dalla community di sviluppo.
+Questo documento raccoglie le problematiche più rilevanti del gestionale OpenSTAManager già identificate e risolte dalla community di sviluppo.
+
+## Obiettivo del documento
+
+Vengono riportati **solo i fix degni di nota**: correzioni che, se non applicate tempestivamente su un'installazione in produzione, possono causare documenti fiscali errati (fatture, note di credito, scadenze, IVA, fatturazione elettronica), dati disallineati che richiedono interventi manuali di riallineamento, blocchi di aggiornamento o installazione, malfunzionamenti critici (invio email, invio FE, gestione magazzino e seriali) oppure l'esposizione a vulnerabilità di sicurezza.
+
+L'obiettivo è fornire un riferimento rapido agli utenti che **non possono aggiornare subito** il gestionale: per ogni versione sono indicati i problemi risolti e i relativi commit, così da poter valutare l'urgenza dell'aggiornamento oppure applicare manualmente la correzione dove fornita.
 
 ## Struttura del documento
 
-Le problematiche sono organizzate per versione di release in ordine cronologico decrescente (dalla più recente alla più datata). Per ogni problema identificato viene fornito:
+Le problematiche sono organizzate per versione di release in ordine cronologico decrescente (dalla più recente alla più datata). Per ogni versione vengono forniti:
 
-- **Descrizione**: Una breve spiegazione del problema riscontrato
-- **Commit di risoluzione**: Link diretto al commit GitHub che contiene la correzione del bug
+- **Descrizione**: il problema riscontrato e risolto
+- **Commit di risoluzione**: link diretto al commit GitHub che contiene la correzione
+- **Soluzione**: dove disponibile, le istruzioni per applicare la correzione manualmente senza aggiornare il gestionale
 
 ---
 
+#### 2.11.3 - 24/11/2026
+
+##### Problemi noti
+- In caso di prima installazione non era possibile installare il gestionale: la procedura si bloccava sulla schermata "Installazione in corso...", nel database venivano scritte soltanto 3 tabelle vuote e non compariva alcun avviso, né a video né nei log.
+La causa era un refuso nella query di aggiornamento 2.11.2 relativa al segmento Scadenzario completo.
+https://github.com/devcode-it/openstamanager/commit/ba4f127d2
+
+- Quando venivano aggiunte più rate di scadenza per le fatture compilando solo il campo 'data concordata', la generazione della FE non considerava tali scadenze, usando un valore non valido gg/mm/-0001 portando al conseguente scarto della fattura 
+https://github.com/devcode-it/openstamanager/commit/9ba79f397
+
+
+---
+#### 2.11.2 - 13/11/2026
+
+##### Problemi noti
+- Corretto collegamento del preventivo alle righe dei documenti
+https://github.com/devcode-it/openstamanager/commit/f90eea79f
+
+- Corretta verifica disponibilità quantità in evasione ordini in attività
+https://github.com/devcode-it/openstamanager/commit/22e91056e
+
+- Corretta gestione seriali evasi in attività
+https://github.com/devcode-it/openstamanager/commit/31b59de60
+
+- Corretto cambio stato automatico tra documenti collegati
+https://github.com/devcode-it/openstamanager/commit/9e4d85619
+
+- Corretto aggiornamento stato dei DDT da azioni di gruppo
+https://github.com/devcode-it/openstamanager/commit/d56b82c4c
+
+- Corretti segni degli importi nelle note di credito in fatturazione elettronica
+https://github.com/devcode-it/openstamanager/commit/bd398c350
+
+- Corretti riferimenti ai documenti di vendita nelle fatture elettroniche
+https://github.com/devcode-it/openstamanager/commit/7e063271e
+
+- Corretto invio fatture elettroniche da azioni di gruppo (codice ERR - Trasmissione non riuscita)
+https://github.com/devcode-it/openstamanager/commit/fa5120a71
+
+- Corretta gestione scadenze note di credito
+https://github.com/devcode-it/openstamanager/commit/f768af775
+
+- Corretto conteggio tipi scadenze (#1893)
+https://github.com/devcode-it/openstamanager/commit/84a7c0b09
+
+- Corretta impostazione data nelle presentazioni bancarie
+https://github.com/devcode-it/openstamanager/commit/3f9d692dd
+
+- Corretto calcolo IVA per la riga marca da bollo
+https://github.com/devcode-it/openstamanager/commit/eacd36bad
+
+- Corretta importazione file ricevute da script in cron
+https://github.com/devcode-it/openstamanager/commit/a6209e386
+
+- Aggiunto fallback sull'ultima ricevuta per avviso fatture scartate
+https://github.com/devcode-it/openstamanager/commit/9449f25d6
+
+- Corretta ricerca globale che restituiva un solo risultato in presenza di segmenti con filtro (#1852)
+https://github.com/devcode-it/openstamanager/commit/34fa6a150
+
+- Corretto filtro segmento Scadenzario completo
+https://github.com/devcode-it/openstamanager/commit/82ce23bf0
+
+- Corretto plugin Pianificazione interventi nella gestione e salvataggio dei promemoria
+https://github.com/devcode-it/openstamanager/commit/1aa2e6e36
+https://github.com/devcode-it/openstamanager/commit/8964d14c8
+https://github.com/devcode-it/openstamanager/commit/aa7e7d745
+
+- Corretto controllo token scaduto per invio mail
+https://github.com/devcode-it/openstamanager/commit/fe0762b13
+
+- Corretto salvataggio template email
+https://github.com/devcode-it/openstamanager/commit/3687ab692
+
+- Corretta gestione backup opzione senza gli allegati
+https://github.com/devcode-it/openstamanager/commit/a4f28f07f
+
+
+---
 #### 2.11.1 - 30/06/2026
 
 ##### Problemi noti
@@ -20,10 +106,10 @@ https://github.com/devcode-it/openstamanager/commit/ad4336e73
 - Corretta inizializzazione imponibile a 0 per evitare eccezioni con NULL
 https://github.com/devcode-it/openstamanager/commit/5fcfe5c22
 
-- Corretta lettura fatture per compatibilità
+- Corretto errore JavaScript nel controllo totali delle fatture elettroniche di vendita
 https://github.com/devcode-it/openstamanager/commit/a41ea3f38
 
-- Corretta lettura stato fattura
+- IVA errata nell'importazione sessioni nelle fatture di vendita e prezzi non aggiornati per articoli eliminati
 https://github.com/devcode-it/openstamanager/commit/fe2a91416
 
 - Corretta SQL injection modulo segmenti
@@ -32,7 +118,7 @@ https://github.com/devcode-it/openstamanager/commit/d39d057df
 - Corretto footer template di stampa fatture
 https://github.com/devcode-it/openstamanager/commit/d4986e931
 
-- Corretti movimenti contabili per registrazione pagamento automatico
+- Corretta registrazione automatica del pagamento con movimenti contabili errati
 https://github.com/devcode-it/openstamanager/commit/5b01a18cd
 
 - Corretta estrazione valori iban
@@ -139,10 +225,7 @@ https://github.com/devcode-it/openstamanager/commit/883cb90b6
 - Corretto Missing Authorization on Settings API Allows Any Authenticated User to Read and Modify Sensitive API Keys and Secrets (vulnerabilità critica)
 https://github.com/devcode-it/openstamanager/commit/5e32e86eb
 
-- Corretto errore HTML Injection in modules/utenti/edit.php
-https://github.com/devcode-it/openstamanager/commit/184
-
-- Corretto SQL injection e vulnerability minori in controlli su tipo valore database per compatibilità MariaDB
+- Corretto controllo su tipo valore database per compatibilità MariaDB: differenze fittizie segnalate dal controllo database
 https://github.com/devcode-it/openstamanager/commit/5d4f1f3d6
 
 - Corretto calcolo arrotondamento iva in vista fatture
@@ -157,9 +240,6 @@ https://github.com/devcode-it/openstamanager/commit/a0375a68e
 - Corretto trigger evasione stato in base a quantità evasa
 https://github.com/devcode-it/openstamanager/commit/8ecc58470
 
-- Aggiunte al controllo fatture da inviare anche le fatture non generate
-https://github.com/devcode-it/openstamanager/commit/216564e3d
-
 - Corretto visualizzazione ritenuta in fattura
 https://github.com/devcode-it/openstamanager/commit/9496b21a3
 
@@ -169,14 +249,9 @@ https://github.com/devcode-it/openstamanager/commit/feb0f8766
 - Corretto estrazione stampe in invio mail
 https://github.com/devcode-it/openstamanager/commit/9435fc060
 
-- La funzione di rinnovo contratti non calcola correttamente la data di conclusione. Risolto nella 2.11. La riga da modificare è la seguente: https://github.com/devcode-it/openstamanager/blob/v2.10.4/modules/contratti/actions.php#L516
-
-  Da sostituire con:
-```php
-  $diff = $contratto->data_accettazione->diffAsCarbonInterval($contratto->data_conclusione);
-```
-- Corretto i segni degli importi nelle note di credito durante l'importazione delle FE 
-https://github.com/devcode-it/openstamanager/commit/10ce985
+- La funzione di rinnovo contratti non calcola correttamente la data di conclusione. Risolto nella 2.11, dove la procedura di rinnovo è stata riscritta: si consiglia l'aggiornamento alla 2.11
+- Corretto i segni degli importi nelle note di credito durante l'importazione delle FE
+https://github.com/devcode-it/openstamanager/commit/bd398c350
 
 - La stampa del calendario in dashboard non visualizza correttamente gli interventi. Risolto nella 2.12. Le righe da modificare sono le seguenti: https://github.com/devcode-it/openstamanager/blob/v2.10.4/templates/dashboard/body.php#L79-L81
 
@@ -256,10 +331,7 @@ https://github.com/devcode-it/openstamanager/commit/43970676b
 - Corrette vulnerabilità SQL injection attraverso l'utilizzo della funzione prepare() per l'escaping delle variabili nelle query SQL
 https://github.com/devcode-it/openstamanager/commit/047dcfab9
 
-- Corrette vulnerabilità minori
-https://github.com/devcode-it/openstamanager/commit/9fa295094
-
-- Fix sicurezza
+- Corretta validazione degli stati consentiti nei selettori di contratti, ordini e preventivi e sanitizzazione del parametro righe
 https://github.com/devcode-it/openstamanager/commit/e45e971de
 
 - Corretto generazione fatture con righe descrittive da bulk
@@ -286,13 +358,10 @@ https://github.com/devcode-it/openstamanager/commit/10a37e375
 - Corretto impostazione di max_rows a 0 per prevenzione divisione per 0
 https://github.com/devcode-it/openstamanager/commit/2393fcb55
 
-- Corrette le etichette delle date di registrazione/ricezione
-https://github.com/devcode-it/openstamanager/commit/32134c1c6
-
-- Corretto pagamenti automatici importFE
+- Corretta registrazione dei pagamenti automatici in importazione FE
 https://github.com/devcode-it/openstamanager/commit/20ca9143d
 
-- Corretto movimento automatico rilevazione IVA
+- Corretta rilevazione IVA nel movimento contabile automatico
 https://github.com/devcode-it/openstamanager/commit/b62da4979
 
 - Corretto errore duplica ordine cliente/fornitore (#1773)
@@ -315,10 +384,6 @@ https://github.com/devcode-it/openstamanager/commit/44788f51d
 - Corretta sanitizzazione per prevenire SQL injection
 https://github.com/devcode-it/openstamanager/commit/aa5c4a305
 
-- Corrette vulnerabilità minori
-https://github.com/devcode-it/openstamanager/commit/6040c7f4e
-https://github.com/devcode-it/openstamanager/commit/fc14a056c
-
 - Corretto carattere speciale in generazione XML
 https://github.com/devcode-it/openstamanager/commit/ba6dc3665
 
@@ -340,9 +405,6 @@ https://github.com/devcode-it/openstamanager/commit/1092859df
 - Corretta corrispondenza anagrafica in controllo di integrità XML e documenti di vendita
 https://github.com/devcode-it/openstamanager/commit/4af28973e
 
-- Corretto percorso suggerito per la configurazione del cron, non veniva riportata la root dir
-https://github.com/devcode-it/openstamanager/commit/163f88fef
-
 #### 2.9.8 - 23/12/2025
 
 ##### Problemi noti
@@ -358,7 +420,7 @@ https://github.com/devcode-it/openstamanager/commit/a4aa0a3d0
 - Corretta importazione fatture con tipo documento e data registrazione mancanti in xml
 https://github.com/devcode-it/openstamanager/commit/7402d4371
 
-- Corretta prevenzione sql injection
+- Corrette vulnerabilità di SQL injection nelle ricerche dei moduli, azioni di gruppo e API App
 https://github.com/devcode-it/openstamanager/commit/bae00c059
 
 #### 2.9.7 - 09/12/2025
@@ -395,10 +457,10 @@ https://github.com/devcode-it/openstamanager/commit/0ef3a71f5
 
 ##### Problemi noti
 - Corretta generazione autofattura per reverse charge
-https://github.com/devcode-it/openstamanager/commit/ab87cf4bc
+https://github.com/devcode-it/openstamanager/commit/27162d189
 
 - Corretto carattere non supportato XML
-https://github.com/devcode-it/openstamanager/commit/51cfe9606
+https://github.com/devcode-it/openstamanager/commit/53d0f8b4f
 
 #### 2.9.4 - 28/10/2025
 
@@ -409,24 +471,24 @@ https://github.com/devcode-it/openstamanager/commit/96b9eac0b
 #### 2.9.3 - 14/10/2025
 
 ##### Problemi noti
-- Corretta verifica esigibilità IVA non funzionante correttamente
-https://github.com/devcode-it/openstamanager/commit/c72c4386d
+- Corrette query di installazione che causavano errori durante l'aggiornamento
+https://github.com/devcode-it/openstamanager/commit/38def6ea9
 
-- Corrette query installazione che causavano errori durante l'aggiornamento
-https://github.com/devcode-it/openstamanager/commit/230d95e30
-
-- Corretto calcolo arrotondamento per fatture elettroniche non corretto
-https://github.com/devcode-it/openstamanager/commit/ecdd0fd9d
-
-- Corretto import righe fatture elettroniche con quantità non definita ma prezzo unitario definito
-https://github.com/devcode-it/openstamanager/commit/4e003a850
-
-- Corretta gestione XML righe senza quantità che causava errori di importazione
-https://github.com/devcode-it/openstamanager/commit/21f91c1c9
+- Corretto arrotondamento IVA in importazione fatture elettroniche
+https://github.com/devcode-it/openstamanager/commit/beb10a2f2
 
 #### 2.9.2 - 25/09/2025
 
 ##### Problemi noti
+- Corretta verifica esigibilità IVA non funzionante correttamente
+https://github.com/devcode-it/openstamanager/commit/28ccbad0f
+
+- Corretto import righe fatture elettroniche con quantità non definita ma prezzo unitario definito
+https://github.com/devcode-it/openstamanager/commit/75d4bab68
+
+- Corretta gestione XML righe senza quantità che causava errori di importazione
+https://github.com/devcode-it/openstamanager/commit/dee094b56
+
 - Rimozione record orfani dalle tabelle del database
 https://github.com/devcode-it/openstamanager/commit/f115707f8
 
@@ -435,9 +497,6 @@ https://github.com/devcode-it/openstamanager/commit/5220c2693
 
 - Query installazione causavano errori durante l'aggiornamento
 https://github.com/devcode-it/openstamanager/commit/21c331268
-
-- Importazione sequenziale fatture di acquisto non funzionava
-https://github.com/devcode-it/openstamanager/commit/8633f354f
 
 #### 2.9.1 - 08/09/2025
 
@@ -484,7 +543,7 @@ https://github.com/devcode-it/openstamanager/commit/7be63d2ee
 - Importazione sequenziale fatture di acquisto non funzionava
 https://github.com/devcode-it/openstamanager/commit/8633f354f
 
-- Risolta inaggiornabilità/installabilità moduli con templates
+- Risolta impossibilità di installare/aggiornare moduli con template
 https://github.com/devcode-it/openstamanager/commit/fd7f020d4
 
 #### 2.8.1 - 10/06/2025
@@ -496,7 +555,7 @@ https://github.com/devcode-it/openstamanager/commit/7a5b4d81b
 - Retrofix query installazione per compatibilità
 https://github.com/devcode-it/openstamanager/commit/873c9b813
 
-- Compatibilità PHP8 non completa
+- API non funzionanti su PHP 8
 https://github.com/devcode-it/openstamanager/commit/66e519670
 
 #### 2.8-beta - 20/05/2025
@@ -552,7 +611,7 @@ oppure aggiornare alla **v.2.5** di OpenSTAManager.
 
 ##### Soluzione
 Eseguire a database la seguente query di allineamento:
-```bash
+```sql
 ALTER TABLE `zz_groups` ADD `id_module_start` INT NULL AFTER `editable`;
 ```
 

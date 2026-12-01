@@ -290,7 +290,7 @@ abstract class Component extends Model
             }
         }
 
-        if (!isset($this->id_sede)) {
+        if (!isset($this->id_sede) && $model->hasColumn('id_sede')) {
             $model->id_sede = $document->direzione == 'uscita' ? $document->id_sede_destinazione : $document->id_sede_partenza;
         }
 
@@ -427,6 +427,32 @@ abstract class Component extends Model
         $new->original_document_id = null;
 
         return $new;
+    }
+
+    /**
+     * Verifica se una colonna esiste nella tabella del modello.
+     *
+     * @param string $column
+     *
+     * @return bool
+     */
+    protected function hasColumn($column)
+    {
+        static $columns = [];
+
+        $table = $this->getTable();
+
+        if (!isset($columns[$table][$column])) {
+            try {
+                // Usa una query diretta per verificare l'esistenza della colonna
+                $result = database()->fetchArray("SHOW COLUMNS FROM `{$table}` LIKE '{$column}'");
+                $columns[$table][$column] = !empty($result);
+            } catch (\Exception) {
+                $columns[$table][$column] = false;
+            }
+        }
+
+        return $columns[$table][$column] ?? false;
     }
 
     /**

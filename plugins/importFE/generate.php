@@ -1011,11 +1011,13 @@ function impostaRiferimento(id_riga, documento, riga) {
     }
 
     if (riga.id_articolo) {
-        input("articoli["+id_riga+"]").getElement().selectSetNew(riga.id_articolo, riga.desc_articolo.replace(/_/g, " ").replace(/\n/g, "<br>"));
+        let desc = riga.desc_articolo.replace(/_/g, " ").replace(/\n/g, " ");
+        let label = desc.length > 50 ? desc.substring(0, 50) + \'...\' : desc;
+        input("articoli["+id_riga+"]").getElement().selectSetNew(riga.id_articolo, label);
     }
 
     if (riga.id_conto && riga.desc_conto !== null && riga.desc_conto !== undefined) {
-        input("conto["+id_riga+"]").getElement().selectSetNew(riga.id_conto, riga.desc_conto.replace(/_/g, " ").replace(/\n/g, "<br>"));
+        input("conto["+id_riga+"]").getElement().selectSetNew(riga.id_conto, riga.desc_conto.replace(/_/g, " ").replace(/\n/g, ""));
     }
 }
 
@@ -1030,7 +1032,7 @@ function impostaContenuto(valore_riga, valore_riferimento, contenuto_successivo,
     valore_riga = parseFloat(valore_riga);
     valore_riferimento = parseFloat(valore_riferimento);
 
-    let contenuto = (parse_riferimento ? valore_riferimento.toLocale() + contenuto_successivo : valore_riferimento + contenuto_successivo);
+    let contenuto = (parse_riferimento ? toLocale(valore_riferimento) + contenuto_successivo : valore_riferimento + contenuto_successivo);
     if (valore_riferimento === valore_riga) {
         contenuto = `<i class="fa fa-check"></i> ` + contenuto;
         elemento.addClass("text-success").removeClass("text-warning");

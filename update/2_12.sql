@@ -103,10 +103,6 @@ INSERT INTO `zz_settings_lang` (`id_lang`, `id_record`, `title`, `help`) VALUES
 (1, (SELECT `id` FROM `zz_settings` WHERE `nome` = 'Tipologia anagrafica predefinita'), 'Tipologia anagrafica predefinita', 'Tipologia (Azienda, Ente pubblico o Privato) preselezionata automaticamente nella finestra di aggiunta di una nuova anagrafica. Se non impostata, nessuna tipologia viene preselezionata.'),
 (2, (SELECT `id` FROM `zz_settings` WHERE `nome` = 'Tipologia anagrafica predefinita'), 'Default entity classification', 'Classification (Company, Public entity or Private) automatically preselected in the new entity creation window. If not set, no classification is preselected.');
 
--- Aggiunto sconto combinato
-ALTER TABLE `co_righe_promemoria` CHANGE `tipo_sconto` `tipo_sconto` ENUM('UNT','PRC','PRC+') NOT NULL DEFAULT 'UNT';
-ALTER TABLE `co_righe_promemoria` ADD `sconto_percentuale_combinato` VARCHAR(255) NULL AFTER `sconto_percentuale`;
-
 -- Corretta vista da Anagrafica delle sedi rimosse
 UPDATE `zz_modules` 
 SET `options` = 'SELECT\r\n    |select|\r\nFROM\r\n    `an_anagrafiche`\r\n    LEFT JOIN `an_relazioni` ON `an_anagrafiche`.`id_relazione` = `an_relazioni`.`id`\r\n    LEFT JOIN `an_relazioni_lang` ON (`an_relazioni_lang`.`id_record` = `an_relazioni`.`id` AND `an_relazioni_lang`.|lang|)\r\n    LEFT JOIN `an_tipi_anagrafiche_anagrafiche` ON `an_tipi_anagrafiche_anagrafiche`.`id_anagrafica` = `an_anagrafiche`.`id`\r\n    LEFT JOIN `an_tipi_anagrafiche` ON `an_tipi_anagrafiche`.`id` = `an_tipi_anagrafiche_anagrafiche`.`id_tipo_anagrafica`\r\n    LEFT JOIN `an_tipi_anagrafiche_lang` ON (`an_tipi_anagrafiche_lang`.`id_record` = `an_tipi_anagrafiche`.`id` AND `an_tipi_anagrafiche_lang`.|lang|)\r\n    LEFT JOIN (SELECT `id_anagrafica`, GROUP_CONCAT(`nome_sede` SEPARATOR \', \') AS nomi FROM `an_sedi` WHERE `an_sedi`.`deleted_at` IS NULL GROUP BY `id_anagrafica`) AS sedi ON `an_anagrafiche`.`id` = `sedi`.`id_anagrafica`\r\n    LEFT JOIN (SELECT `id_anagrafica`, GROUP_CONCAT(`nome` SEPARATOR \', \') AS nomi FROM `an_referenti` GROUP BY `id_anagrafica`) AS referenti ON `an_anagrafiche`.`id` = `referenti`.`id_anagrafica`\r\n    LEFT JOIN (\r\n        SELECT `co_pagamenti`.`id`, `co_pagamenti_lang`.`title` AS `nome`\r\n        FROM `co_pagamenti`\r\n        LEFT JOIN `co_pagamenti_lang` ON (`co_pagamenti_lang`.`id_record` = `co_pagamenti`.`id` AND `co_pagamenti_lang`.|lang|)\r\n    ) AS pagvendita ON `an_anagrafiche`.`id_pagamento_vendite` = `pagvendita`.`id`\r\n    LEFT JOIN (\r\n        SELECT `co_pagamenti`.`id`, `co_pagamenti_lang`.`title` AS `nome`\r\n        FROM `co_pagamenti`\r\n        LEFT JOIN `co_pagamenti_lang` ON (`co_pagamenti_lang`.`id_record` = `co_pagamenti`.`id` AND `co_pagamenti_lang`.|lang|)\r\n    ) AS pagacquisto ON `an_anagrafiche`.`id_pagamento_acquisti` = `pagacquisto`.`id`\r\n    LEFT JOIN `an_zone` ON `an_anagrafiche`.`id_zona` = `an_zone`.`id`\r\nWHERE\r\n    1=1\r\n    AND `an_anagrafiche`.`deleted_at` IS NULL\r\nGROUP BY\r\n    `an_anagrafiche`.`id`, `pagvendita`.`nome`, `pagacquisto`.`nome`\r\nHAVING\r\n    2=2\r\nORDER BY\r\n    `ragione_sociale`' WHERE `zz_modules`.`name` = 'Anagrafiche';
@@ -130,3 +126,44 @@ UPDATE `zz_modules` SET `options` = 'SELECT\r\n |select|\r\nFROM \r\n `in_stati_
 ALTER TABLE `co_righe_documenti` ADD `id_sede` INT NOT NULL;
 ALTER TABLE `dt_righe_ddt` ADD `id_sede` INT NOT NULL;
 ALTER TABLE `in_righe_interventi` ADD `id_sede` INT NOT NULL;
+
+-- Aggiunta segmento in anagrafiche per visualizzazione eliminate
+INSERT INTO `zz_segments` (`id`, `id_module`, `name`, `clause`, `position`, `pattern`, `note`, `dicitura_fissa`, `predefined`, `predefined_accredito`, `predefined_addebito`, `autofatture`, `for_fe`, `is_sezionale`, `is_fiscale`) VALUES 
+(NULL, (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche'), 'Attive', '1=1 AND an_anagrafiche.deleted_at IS NULL', 'WHR', '####', '', '', '1', '0', '0', '0', '0', '0', '0'),
+(NULL, (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche'), 'Eliminate', '1=1 AND an_anagrafiche.deleted_at IS NOT NULL', 'WHR', '####', '', '', '0', '0', '0', '0', '0', '0', '0'),
+(NULL, (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche'), 'Tutte', '1=1', 'WHR', '####', '', '', '0', '0', '0', '0', '0', '0', '0');
+
+INSERT INTO `zz_segments_lang` (`id`, `id_lang`, `id_record`, `title`) VALUES
+(NULL, '1', (SELECT `id` FROM `zz_segments` WHERE `id_module` = (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche') AND `name` = 'Attive'), 'Attive'),
+(NULL, '2', (SELECT `id` FROM `zz_segments` WHERE `id_module` = (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche') AND `name` = 'Attive'), 'Active'),
+(NULL, '1', (SELECT `id` FROM `zz_segments` WHERE `id_module` = (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche') AND `name` = 'Tutte'), 'Tutte'),
+(NULL, '2', (SELECT `id` FROM `zz_segments` WHERE `id_module` = (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche') AND `name` = 'Tutte'), 'All'),
+(NULL, '1', (SELECT `id` FROM `zz_segments` WHERE `id_module` = (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche') AND `name` = 'Eliminate'), 'Eliminate'),
+(NULL, '2', (SELECT `id` FROM `zz_segments` WHERE `id_module` = (SELECT id FROM zz_modules WHERE `name` = 'Anagrafiche') AND `name` = 'Eliminate'), 'Deleted');
+
+-- Ampliamento a 4 decimali nella % delle rate dei pagamenti
+ALTER TABLE `co_pagamenti` CHANGE `prc` `prc` DECIMAL(7,4) NOT NULL;
+
+-- Registrazione risorse API per preventivi, contratti e relative righe
+INSERT INTO `zz_api_resources` (`version`, `type`, `resource`, `class`, `enabled`) VALUES
+('v1', 'retrieve', 'preventivi', 'Modules\\Preventivi\\API\\v1\\Preventivi', 1),
+('v1', 'create', 'preventivi', 'Modules\\Preventivi\\API\\v1\\Preventivi', 1),
+('v1', 'update', 'preventivi', 'Modules\\Preventivi\\API\\v1\\Preventivi', 1),
+('v1', 'delete', 'preventivi', 'Modules\\Preventivi\\API\\v1\\Preventivi', 1),
+('v1', 'retrieve', 'righe_preventivo', 'Modules\\Preventivi\\API\\v1\\Righe', 1),
+('v1', 'create', 'righe_preventivo', 'Modules\\Preventivi\\API\\v1\\Righe', 1),
+('v1', 'update', 'righe_preventivo', 'Modules\\Preventivi\\API\\v1\\Righe', 1),
+('v1', 'delete', 'righe_preventivo', 'Modules\\Preventivi\\API\\v1\\Righe', 1),
+('v1', 'retrieve', 'contratti', 'Modules\\Contratti\\API\\v1\\Contratti', 1),
+('v1', 'create', 'contratti', 'Modules\\Contratti\\API\\v1\\Contratti', 1),
+('v1', 'update', 'contratti', 'Modules\\Contratti\\API\\v1\\Contratti', 1),
+('v1', 'delete', 'contratti', 'Modules\\Contratti\\API\\v1\\Contratti', 1),
+('v1', 'retrieve', 'righe_contratto', 'Modules\\Contratti\\API\\v1\\Righe', 1),
+('v1', 'create', 'righe_contratto', 'Modules\\Contratti\\API\\v1\\Righe', 1),
+('v1', 'update', 'righe_contratto', 'Modules\\Contratti\\API\\v1\\Righe', 1),
+('v1', 'delete', 'righe_contratto', 'Modules\\Contratti\\API\\v1\\Righe', 1);
+
+-- Aggiunta traduzione task "Pagamento automatico"
+INSERT INTO `zz_tasks_lang` (`id_lang`, `id_record`, `title`) VALUES
+(1, (SELECT `id` FROM `zz_tasks` WHERE `name`='Pagamento automatico'), 'Pagamento automatico'),
+(2, (SELECT `id` FROM `zz_tasks` WHERE `name`='Pagamento automatico'), 'Automatic payment');

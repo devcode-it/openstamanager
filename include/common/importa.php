@@ -148,13 +148,16 @@ if (!empty($options['create_document']) && empty($options['tipi_attivita'])) {
 
     // Opzioni aggiuntive per gli Interventi
     elseif ($final_module->name == 'Interventi') {
+        // Prevalorizzazione del tipo di attività dal documento di origine
+        $id_tipo_intervento_origine = $documento->id_tipo_intervento ?: '';
+
         echo '
             <div class="col-md-4">
                 {[ "type": "select", "label": "'.tr('Stato').'", "name": "id_stato", "required": 1, "values": "query=SELECT `in_stati_intervento`.`id`, `in_stati_intervento_lang`.`title` as `descrizione`, `colore` AS _bgcolor_ FROM `in_stati_intervento` LEFT JOIN `in_stati_intervento_lang` ON (`in_stati_intervento`.`id` = `in_stati_intervento_lang`.`id_record` AND `in_stati_intervento_lang`.`id_lang` = '.prepare(Models\Locale::getDefault()->id).') WHERE `deleted_at` IS NULL AND `is_bloccato` = 0 ORDER BY `title`" ]}
             </div>
 
             <div class="col-md-4">
-                {[ "type": "select", "label": "'.tr('Tipo').'", "name": "id_tipo_intervento", "required": 1, "ajax-source": "tipiintervento" ]}
+                {[ "type": "select", "label": "'.tr('Tipo').'", "name": "id_tipo_intervento", "required": 1, "ajax-source": "tipiintervento", "value": "'.$id_tipo_intervento_origine.'" ]}
             </div>';
     }
 
@@ -787,9 +790,9 @@ echo '
             if ((qta_richiesta > qta_scorta) && (scorte[id_articolo]["servizio"] !== 1)) {
                 body.append(`<tr>
             <td>` + scorte[id_articolo]["link"] + `</td>
-            <td class="text-center">` + qta_richiesta.toLocale() + `</td>
-            <td class="text-center">` + qta_scorta.toLocale() + `</td>
-            <td class="text-center text-danger"><strong>` + (qta_richiesta - qta_scorta).toLocale() + `</strong></td>
+            <td class="text-center">` + toLocale(qta_richiesta) + `</td>
+            <td class="text-center">` + toLocale(qta_scorta) + `</td>
+            <td class="text-center text-danger"><strong>` + toLocale(qta_richiesta - qta_scorta) + `</strong></td>
         </tr>`);
             }
         }
@@ -802,18 +805,18 @@ echo '
             if ((qta_rimanente > qta_scorta) && (scorte[id_articolo]["servizio"] !== 1) && !richieste[id_articolo]) {
                 body.append(`<tr>
             <td>` + scorte[id_articolo]["link"] + `</td>
-            <td class="text-center">` + qta_rimanente.toLocale() + `</td>
-            <td class="text-center">` + qta_scorta.toLocale() + `</td>
-            <td class="text-center text-danger"><strong>` + (qta_rimanente - qta_scorta).toLocale() + `</strong></td>
+            <td class="text-center">` + toLocale(qta_rimanente) + `</td>
+            <td class="text-center">` + toLocale(qta_scorta) + `</td>
+            <td class="text-center text-danger"><strong>` + toLocale(qta_rimanente - qta_scorta) + `</strong></td>
         </tr>`);
             }
             // Mostra anche se la riga è selezionata ma la qta originale > disponibilità (differenza non evadibile)
             if ((qta_rimanente > qta_scorta) && (scorte[id_articolo]["servizio"] !== 1) && richieste[id_articolo] && richieste[id_articolo] <= qta_scorta) {
                 body.append(`<tr>
             <td>` + scorte[id_articolo]["link"] + `</td>
-            <td class="text-center">` + qta_rimanente.toLocale() + `</td>
-            <td class="text-center">` + qta_scorta.toLocale() + `</td>
-            <td class="text-center text-danger"><strong>` + (qta_rimanente - qta_scorta).toLocale() + `</strong></td>
+            <td class="text-center">` + toLocale(qta_rimanente) + `</td>
+            <td class="text-center">` + toLocale(qta_scorta) + `</td>
+            <td class="text-center text-danger"><strong>` + toLocale(qta_rimanente - qta_scorta) + `</strong></td>
         </tr>`);
             }
         }
@@ -842,7 +845,7 @@ echo '
 
         let prezzo_scontato = prezzo_unitario - sconto;
 
-        let qta = ($("#modals #qta_" + r).val()).toEnglish();
+        let qta = toEnglish($("#modals #qta_" + r).val());
 
         // Se inserisco una quantità da evadere maggiore di quella rimanente, la imposto al massimo possibile
         if (qta > qta_max) {
@@ -863,7 +866,7 @@ echo '
             initSelectInput("#modals #serial_" + r);
         }
 
-        let subtotale = (prezzo_scontato * qta).toLocale();
+        let subtotale = toLocale(prezzo_scontato * qta);
 
         $("#modals #subtotale_" + r).html(subtotale + " " + globals.currency);
 
@@ -876,7 +879,7 @@ echo '
         let totale_qta = 0;
 
         $("#modals input[id*=qta_]").each(function() {
-            let qta = $(this).val().toEnglish();
+            let qta = toEnglish($(this).val());
             let r = $(this).attr("id").replace("qta_", "");
 
             if (!$("#modals #checked_" + r).is(":checked") || isNaN(qta)) {
@@ -898,7 +901,7 @@ echo '
             totale_qta += qta;
         });
 
-        $("#modals #totale").html((totale.toLocale()) + " " + globals.currency);
+        $("#modals #totale").html((toLocale(totale)) + " " + globals.currency);
 
         controllaMagazzino();
     }
@@ -960,7 +963,7 @@ echo '
         let totale_qta = 0;
 
         $("#modals input[name*=qta_ore_]").each(function() {
-            let qta = $(this).val().toEnglish();
+            let qta = toEnglish($(this).val());
             let r = $(this).attr("id").replace("qta_ore_", "");
             
             if (!$("#checked_ore_" + r).is(":checked") || isNaN(qta)) {
@@ -971,6 +974,6 @@ echo '
             totale_qta += qta;
         });
 
-        $("#modals #totale").html(totale_ore.toLocale(2) + " " + globals.currency);
+        $("#modals #totale").html(toLocale(totale_ore) + " " + globals.currency);
     }
 </script>';

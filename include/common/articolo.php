@@ -115,7 +115,7 @@ $disabled = empty($result['id_articolo']);
 echo '
 <div class="row '.(!empty($options['nascondi_prezzi']) ? 'hidden' : '').'" id="prezzi_articolo">
     <div class="col-md-4 text-center">
-        <button type="button" class="btn btn-sm btn-info btn-block '.($disabled ? 'disabled' : '').'" '.($disabled ? 'disabled' : '').' onclick="$(\'#prezziacquisto\').toggleClass(\'hide\'); $(\'#prezziacquisto\').load(\''.base_path_osm()."/ajax_complete.php?module=Articoli&op=getprezziacquisto&id_articolo=' + ( $('#id_articolo option:selected').val() || $('#id_articolo').val()) + '&limit=5".'\');">
+        <button type="button" class="btn btn-sm btn-info btn-block '.($disabled ? 'disabled' : '').'" '.($disabled ? 'disabled' : '').' onclick="$(\'#prezziacquisto\').toggleClass(\'hide\'); $(\'#prezziacquisto\').load(\''.base_path_osm()."/ajax_complete.php?module=Articoli&op=getprezziacquisto&id_articolo=' + $(this).closest('form').find('select[name=id_articolo]').val() + '&limit=5".'\');">
             <i class="fa fa-shopping-cart"></i> '.tr('Ultimi prezzi di acquisto').'
         </button>
         <br>
@@ -123,14 +123,14 @@ echo '
     </div>
 
     <div class="col-md-4 text-center">
-        <button type="button" class="btn btn-sm btn-info btn-block '.($disabled ? 'disabled' : '').'" '.($disabled ? 'disabled' : '').' onclick="$(\'#prezzi\').toggleClass(\'hide\'); $(\'#prezzi\').load(\''.base_path_osm()."/ajax_complete.php?module=Articoli&op=getprezzi&id_articolo=' + ( $('#id_articolo option:selected').val() || $('#id_articolo').val()) + '&id_anagrafica=".$options['id_anagrafica'].'\');">
+        <button type="button" class="btn btn-sm btn-info btn-block '.($disabled ? 'disabled' : '').'" '.($disabled ? 'disabled' : '').' onclick="$(\'#prezzi\').toggleClass(\'hide\'); $(\'#prezzi\').load(\''.base_path_osm()."/ajax_complete.php?module=Articoli&op=getprezzi&id_articolo=' + $(this).closest('form').find('select[name=id_articolo]').val() + '&id_anagrafica=".$options['id_anagrafica'].'\');">
             <i class="fa fa-handshake-o"></i> '.($options['dir'] == 'entrata' ? tr('Ultimi prezzi al cliente') : tr('Ultimi prezzi dal fornitore')).'
         </button>
         <div id="prezzi" class="hide"></div>
     </div>
 
     <div class="col-md-4 text-center">
-        <button type="button" class="btn btn-sm btn-info btn-block '.($disabled ? 'disabled' : '').'" '.($disabled ? 'disabled' : '').' onclick="$(\'#prezzivendita\').toggleClass(\'hide\'); $(\'#prezzivendita\').load(\''.base_path_osm()."/ajax_complete.php?module=Articoli&op=getprezzivendita&id_articolo=' + ( $('#id_articolo option:selected').val() || $('#id_articolo').val()) + '&limit=5".'\');">
+        <button type="button" class="btn btn-sm btn-info btn-block '.($disabled ? 'disabled' : '').'" '.($disabled ? 'disabled' : '').' onclick="$(\'#prezzivendita\').toggleClass(\'hide\'); $(\'#prezzivendita\').load(\''.base_path_osm()."/ajax_complete.php?module=Articoli&op=getprezzivendita&id_articolo=' + $(this).closest('form').find('select[name=id_articolo]').val() + '&limit=5".'\');">
             <i class="fa fa-money"></i> '.tr('Ultimi prezzi di vendita').'
         </button>
         <br>

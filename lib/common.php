@@ -330,6 +330,38 @@ function getSegmentPredefined($id_module)
 }
 
 /**
+ * Inizializza la variabile di sessione id_segment per tutti i moduli che dispongono di segmenti accessibili al gruppo dell'utente corrente.
+ *
+ * @return void
+ */
+function initSegmentSessions()
+{
+    if (Update::isUpdateAvailable()) {
+        return;
+    }
+
+    $user = auth_osm()->getUser();
+    if (empty($user)) {
+        return;
+    }
+
+    $database = database();
+
+    // Moduli con almeno un segmento accessibile al gruppo dell'utente
+    $modules = $database->fetchArray('SELECT DISTINCT `zz_segments`.`id_module` FROM `zz_segments` INNER JOIN `zz_group_segment` ON `zz_segments`.`id` = `zz_group_segment`.`id_segment` WHERE `zz_group_segment`.`id_gruppo` = '.prepare($user->id_gruppo));
+
+    foreach ($modules as $module) {
+        $id_module = $module['id_module'];
+
+        // Le scelte manuali già effettuate non vengono sovrascritte
+        if (!isset($_SESSION['module_'.$id_module]['id_segment'])) {
+            $segments = Modules::getSegments($id_module);
+            $_SESSION['module_'.$id_module]['id_segment'] = isset($segments[0]['id']) ? $segments[0]['id'] : null;
+        }
+    }
+}
+
+/**
  * Funzione che visualizza i prezzi degli articoli nei listini.
  *
  * @return array

@@ -270,6 +270,11 @@ if (!API\Response::isAPIRequest()) {
 
         $user = auth_osm()->getUser();
 
+        // Inizializzazione dei segmenti per tutti i moduli con segmenti accessibili
+        if (!empty($user)) {
+            initSegmentSessions();
+        }
+
         if (!empty($id_module)) {
             // Segmenti
             if (!isset($_SESSION['module_'.$id_module]['id_segment'])) {

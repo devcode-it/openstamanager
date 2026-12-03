@@ -130,8 +130,13 @@ foreach ($rs_stati as $stato) {
         map = L.map("mappa", {
             center: [lat, lng],
             zoom: 6,
-            gestureHandling: true
+            gestureHandling: true,
+            minZoom: 3,
+            maxBounds: L.latLngBounds([-90, -180], [90, 180]),
+            maxBoundsViscosity: 1.0
         });
+
+        map.fire("mouseover");
 
         L.tileLayer("<?php echo setting('Tile server OpenStreetMap'); ?>", {
             maxZoom: 17,

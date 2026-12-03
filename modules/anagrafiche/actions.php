@@ -331,10 +331,25 @@ switch (post('op')) {
 
         // Informazioni sulla posizione della sede
     case 'posizione':
+        $lat = str_replace(',', '.', trim((string) post('lat')));
+        $lng = str_replace(',', '.', trim((string) post('lng')));
+
+        // Controllo dei limiti geografici: latitudine [-90, 90], longitudine [-180, 180]
+        if (!empty($lat) || !empty($lng)) {
+            $lat_valida = is_numeric($lat) && $lat >= -90 && $lat <= 90;
+            $lng_valida = is_numeric($lng) && $lng >= -180 && $lng <= 180;
+
+            if (!$lat_valida || !$lng_valida) {
+                flash()->error(tr('Coordinate non valide: la latitudine deve essere compresa tra -90 e 90, la longitudine tra -180 e 180.'));
+
+                break;
+            }
+        }
+
         $sede = $anagrafica->sedeLegale;
         $sede->gaddress = post('gaddress');
-        $sede->lat = post('lat');
-        $sede->lng = post('lng');
+        $sede->lat = $lat;
+        $sede->lng = $lng;
 
         $sede->save();
         break;

@@ -305,7 +305,11 @@ echo '
             </div>
             <div class="card-body">';
 
-if (!empty($sede_cliente->gaddress) || (!empty($sede_cliente->lat) && !empty($sede_cliente->lng))) {
+
+$lat_cliente = (float) $sede_cliente->lat;
+$lng_cliente = (float) $sede_cliente->lng;
+
+if (!empty($lat_cliente) && !empty($lng_cliente)) {
     echo '
                 <div id="map-edit" class="w-100 rounded border border-light-subtle" style="min-height: 150px;"></div>
 
@@ -491,6 +495,12 @@ echo '
             const lat = parseFloat("'.$sede_cliente->lat.'");
             const lng = parseFloat("'.$sede_cliente->lng.'");
 
+            if (!lat || !lng){
+                Swal.fire("'.tr('Errore').'", "'.tr('La posizione non è stata definita. Impossibile caricare la mappa.').'", "error");
+
+                return false;
+            }
+
             var container = L.DomUtil.get(map_id);
             if (!container) {
                 return; // Salta se il contenitore non esiste
@@ -504,7 +514,10 @@ echo '
                 });
             } else {
                 maps[map_id] = L.map(map_id, {
-                    gestureHandling: true
+                    gestureHandling: true,
+                    minZoom: 3,
+                    maxBounds: L.latLngBounds([-90, -180], [90, 180]),
+                    maxBoundsViscosity: 1.0
                 });
 
                 L.control

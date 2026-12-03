@@ -411,8 +411,14 @@ echo '
                     });
                 } else {
                     map = L.map("map-edit", {
-                        gestureHandling: true
+                        gestureHandling: true,
+                        minZoom: 3,
+                        maxBounds: L.latLngBounds([-90, -180], [90, 180]),
+                        maxBoundsViscosity: 1.0
                     });
+
+                    // Riattiva le interazioni se il cursore e gia dentro la mappa (il plugin gestureHandling le abilita solo al mouseover)
+                    map.fire("mouseover");
 
                     L.tileLayer("'.setting('Tile server OpenStreetMap').'", {
                         maxZoom: 17,

@@ -10086,9 +10086,9 @@ msgstr ""
 msgid "Riga _NUM_"
 msgstr "Rate _NUMBER_"
 
-#: modules/fatture/fe/document-fe.php:102
-msgid "Emesso ai sensi dell'articolo 73 del DPR 633/72"
-msgstr "Issued pursuant to article 73 of Presidential Decree 633/72"
+#: modules/fatture/fe/document-fe.php:118
+msgid "Emesso ai sensi dell'articolo 77 del D.Lgs. 10/2026"
+msgstr "Issued pursuant to article 77 of Legislative Decree 10/2026"
 
 #: modules/fatture/fe/row-fe.php:32
 msgid "Premio"

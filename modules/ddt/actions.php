@@ -354,9 +354,11 @@ switch (filter('op')) {
 
                 // Aggiornamento seriali dalla riga dell'ordine
                 if ($copia->isArticolo()) {
-                    if ($tipo == 'Ddt in uscita' || $tipo == 'Ddt in entrata') {
-                        $originale = ArticoloOriginale::find($riga->id_articolo);
+                    // Sincronizzazione del flag dei seriali con lo stato attuale dell'articolo originale
+                    $originale = ArticoloOriginale::find($riga->id_articolo);
+                    $copia->abilita_serial = $originale ? $originale->abilita_serial : $copia->abilita_serial;
 
+                    if ($tipo == 'Ddt in uscita' || $tipo == 'Ddt in entrata') {
                         $prezzo = ($tipo == 'Ddt in entrata' ? $originale->prezzo_vendita : $originale->prezzo_acquisto);
 
                         // Estrazione del prezzo dal listino dell'anagrafica se presente

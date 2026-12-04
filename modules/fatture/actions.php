@@ -993,6 +993,8 @@ switch ($op) {
 
                 // Aggiornamento seriali dalla riga dell'ordine
                 if ($copia->isArticolo()) {
+                    // Sincronizzazione del flag dei seriali con lo stato attuale dell'articolo originale
+                    $copia->abilita_serial = $articolo ? $articolo->abilita_serial : $copia->abilita_serial;
                     $serials = is_array(post('serial')[$riga->id]) ? post('serial')[$riga->id] : [];
 
                     $copia->serials = $serials;

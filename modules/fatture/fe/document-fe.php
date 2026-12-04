@@ -115,7 +115,7 @@ echo '
         <tr class="fourth-level">
             <td style="vertical-align: middle;">'.str_repeat($space, 3).'2.1.1.12 Art73</td>
             <td>
-                {[ "type": "checkbox", "name": "art73", "value": "'.$result['art73'].'", "placeholder": "'.tr("Emesso ai sensi dell'articolo 73 del DPR 633/72").'", "readonly": '.($is_readonly ? '1' : '0').' ]}
+                {[ "type": "checkbox", "name": "art73", "value": "'.$result['art73'].'", "placeholder": "'.tr("Emesso ai sensi dell'articolo 77 del D.Lgs. 10/2026").'", "readonly": '.($is_readonly ? '1' : '0').' ]}
             </td>
         </tr>
     </tbody>';

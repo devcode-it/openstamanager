@@ -28,7 +28,7 @@ echo '
 
     <div class="row">
         <div class="col-md-6" id="geocomplete">
-            {[ "type": "text", "label": "'.tr('Indirizzo').'", "name": "gaddress", "value": "'.$record['gaddress'].'", "extra": "data-geo=\'formatted_address\'" ]}
+            {[ "type": "text", "label": "'.tr('Indirizzo').'", "name": "gaddress", "value": "'.prepareToField($record['gaddress']).'", "extra": "data-geo=\'formatted_address\'" ]}
         </div>
 
         <div class="col-md-2">
@@ -37,11 +37,11 @@ echo '
         </div>
 
         <div class="col-md-2">
-            {[ "type": "text", "label": "'.tr('Latitudine').'", "name": "lat", "value": "'.$record['lat'].'", "extra": "data-geo=\'lat\'", "class": "text-right" ]}
+            {[ "type": "text", "label": "'.tr('Latitudine').'", "name": "lat", "value": "'.prepareToField($record['lat']).'", "extra": "data-geo=\'lat\' min=\'-90\' max=\'90\' step=\'any\'", "class": "text-right" ]}
         </div>
 
         <div class="col-md-2">
-            {[ "type": "text", "label": "'.tr('Longitudine').'", "name": "lng", "value": "'.$record['lng'].'", "extra": "data-geo=\'lng\'", "class": "text-right" ]}
+            {[ "type": "text", "label": "'.tr('Longitudine').'", "name": "lng", "value": "'.prepareToField($record['lng']).'", "extra": "data-geo=\'lng\' min=\'-180\' max=\'180\' step=\'any\'", "class": "text-right" ]}
         </div>
 
     </div>
@@ -137,7 +137,16 @@ function caricaMappa() {
 
         return false;
     }
-    
+
+    // Controllo dei limiti geografici: latitudine [-90, 90], longitudine [-180, 180]
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        var div = document.createElement("div");
+        div.innerHTML = "<div class=\'alert alert-warning\'> <i class=\'fa fa-warning\'></i> '.tr('Le coordinate inserite non sono valide: la latitudine deve essere compresa tra -90 e 90, la longitudine tra -180 e 180').'.</div>";
+        container.appendChild(div);
+
+        return false;
+    }
+
 
     if(container._leaflet_id != null){ 
         map.eachLayer(function (layer) {
@@ -147,8 +156,14 @@ function caricaMappa() {
 		});
 	} else {
 		map = L.map("map", {
-			gestureHandling: true
+			gestureHandling: true,
+			minZoom: 3,
+			maxBounds: L.latLngBounds([-90, -180], [90, 180]),
+			maxBoundsViscosity: 1.0
 		});
+
+		// Riattiva le interazioni se il cursore e gia dentro la mappa
+		map.fire("mouseover");
 
 		L.tileLayer("'.setting('Tile server OpenStreetMap').'", {
 			maxZoom: 17,
@@ -174,9 +189,12 @@ function caricaMappa() {
 	map.setView([lat, lng], 14);
 
     map.on("click", function(e) {
-        marker.setLatLng(e.latlng);
-        input("lat").set(e.latlng.lat);
-        input("lng").set(e.latlng.lng);
+        // Riconduzione delle coordinate nel range valido (latitudine [-90, 90], longitudine [-180, 180])
+        const latlng = e.latlng.wrap();
+
+        marker.setLatLng(latlng);
+        input("lat").set(latlng.lat);
+        input("lng").set(latlng.lng);
     });
 }
 
@@ -191,5 +209,10 @@ $("#gaddress").on("keypress", function(e){
         e.preventDefault();
         initGeocomplete();
     }
+});
+
+// Normalizzazione dei decimali con la virgola in punto
+$("#form-posizione").on("change", "#lat, #lng", function () {
+    $(this).val(String($(this).val()).trim().replace(",", "."));
 });
 </script>';

@@ -182,3 +182,36 @@ UPDATE `mg_articoli` `a`
 SET `a`.`id_iva_vendita` = `n`.`id`;
 
 DROP TEMPORARY TABLE IF EXISTS `tmp_iva_2027`;
+
+-- Indici per i join su reference e data
+ALTER TABLE `mg_movimenti` ADD INDEX `idx_reference` (`reference_type`, `reference_id`);
+ALTER TABLE `mg_movimenti` ADD INDEX `idx_data_created` (`data`, `created_at`);
+
+-- Query della vista Movimenti
+UPDATE `zz_modules` SET `options` = "
+SELECT
+    |select|
+FROM
+    `mg_movimenti`
+    INNER JOIN `mg_articoli` ON `mg_articoli`.`id` = `mg_movimenti`.`id_articolo`
+    LEFT JOIN `mg_articoli_lang` ON (`mg_articoli`.`id` = `mg_articoli_lang`.`id_record` AND `mg_articoli_lang`.|lang|)
+    LEFT JOIN `an_sedi` ON `mg_movimenti`.`id_sede` = `an_sedi`.`id`
+    LEFT JOIN `zz_modules` ON `zz_modules`.`name` = 'Articoli'
+    LEFT JOIN `zz_modules_lang` ON (`zz_modules`.`id` = `zz_modules_lang`.`id_record` AND `zz_modules_lang`.|lang|)
+    LEFT JOIN `co_documenti` AS `fattura` ON `fattura`.`id` = `mg_movimenti`.`reference_id` AND `mg_movimenti`.`reference_type` = 'Modules\\\\Fatture\\\\Fattura'
+    LEFT JOIN `an_anagrafiche` AS `fattura_an` ON `fattura_an`.`id` = `fattura`.`id_anagrafica`
+    LEFT JOIN `dt_ddt` AS `ddt` ON `ddt`.`id` = `mg_movimenti`.`reference_id` AND `mg_movimenti`.`reference_type` = 'Modules\\\\DDT\\\\DDT'
+    LEFT JOIN `an_anagrafiche` AS `ddt_an` ON `ddt_an`.`id` = `ddt`.`id_anagrafica`
+    LEFT JOIN `in_interventi` AS `intervento` ON `intervento`.`id` = `mg_movimenti`.`reference_id` AND `mg_movimenti`.`reference_type` = 'Modules\\\\Interventi\\\\Intervento'
+    LEFT JOIN `an_anagrafiche` AS `intervento_an` ON `intervento_an`.`id` = `intervento`.`id_anagrafica`
+    LEFT JOIN (SELECT CONCAT('tab_', `zz_plugins`.`id`) AS link FROM `zz_plugins` INNER JOIN `zz_modules` ON `zz_plugins`.`id_module_to` = `zz_modules`.`id` WHERE `zz_modules`.`name` = 'Articoli' AND `zz_plugins`.`name` = 'Movimenti') AS page ON 1=1
+WHERE
+    1=1 AND `mg_articoli`.`deleted_at` IS NULL
+HAVING
+    2=2
+ORDER BY
+    `mg_movimenti`.`data` DESC,
+    `mg_movimenti`.`created_at` DESC" WHERE `name` = 'Movimenti';
+
+-- Colonna Anagrafica su vista Movimenti
+UPDATE `zz_views` SET `query` = "IF(`mg_movimenti`.`reference_type` = 'Modules\\\\Fatture\\\\Fattura', `fattura_an`.`ragione_sociale`, IF(`mg_movimenti`.`reference_type` = 'Modules\\\\DDT\\\\DDT', `ddt_an`.`ragione_sociale`, IF(`mg_movimenti`.`reference_type` = 'Modules\\\\Interventi\\\\Intervento', `intervento_an`.`ragione_sociale`, '')))" WHERE `id_module` = (SELECT `id` FROM `zz_modules` WHERE `name` = 'Movimenti') AND `name` = 'Anagrafica';

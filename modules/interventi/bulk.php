@@ -193,7 +193,13 @@ switch (post('op')) {
             $descrizione_personalizzata = setting('Descrizione personalizzata in fatturazione');
             $descrizione = !empty($descrizione_personalizzata) ? str_replace("'", ' ', strip_tags((string) $module->replacePlaceholders($intervento['id'], $descrizione_personalizzata))) : '';
 
-            aggiungi_intervento_in_fattura($intervento['id'], $id_documento, $descrizione, $id_iva, $id_conto);
+            $id_ritenuta_acconto = $anagrafica->id_ritenuta_acconto_vendite ?: setting("Ritenuta d'acconto predefinita");
+            $calcolo_ritenuta_acconto = setting("Metodologia calcolo ritenuta d'acconto predefinito");
+            if (!empty($id_ritenuta_acconto) && empty($calcolo_ritenuta_acconto)) {
+                $calcolo_ritenuta_acconto = 'IMP';
+            }
+
+            aggiungi_intervento_in_fattura($intervento['id'], $id_documento, $descrizione, $id_iva, $id_conto, false, $id_ritenuta_acconto, $calcolo_ritenuta_acconto);
             $fatturati[] = $intervento['id'];
             ++$n_interventi;
         }

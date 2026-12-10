@@ -54,7 +54,7 @@ class Movimenti
     public function generateMastrino()
     {
         $descrizione = $this->fattura->getReference(1);
-        $data = $this->fattura->data_registrazione;
+        $data = $this->fattura->data_competenza;
 
         $mastrino = Mastrino::build($descrizione, $data, false, false);
         $this->mastrino = $mastrino;

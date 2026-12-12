@@ -29,7 +29,7 @@ use Modules\TipiDocumento\API\Controllers\UpdateTipiDocumentoController;
                 'dir' => new QueryParameter(required: false),
                 'page' => new QueryParameter(required: false),
                 'search' => new QueryParameter(required: false),
-                'retrieve_only_for' => new QueryParameter(required: false, schema: ['type' => 'array']),
+                'retrieve_only_for' => new QueryParameter(required: false, schema: ['type' => 'array'], castToArray: true),
             ],
             output: SelectOptionsTipiDocumentoResponse::class,
         ),

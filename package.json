@@ -99,7 +99,7 @@
         "php-cs-fix": "php composer.phar run format",
         "rector": "vendor/bin/rector process",
         "setup-corepack": "npm install -g corepack && corepack enable",
-        "export-openapi": "php artisan api:openapi:export --output=openapi.json",
+        "export-openapi": "php artisan api:openapi:export --spec-version=3.0.0 --output=openapi.json",
         "update-openapi-client": "npm run copy-vendor-css-folder && npm run-script export-openapi && npm run update-openapi-client-js && npm run update-openapi-client-php",
         "fix-openapi-js": "node -e \"require('fs').writeFileSync('assets/api/src/main.js', \\\"import * as API from './index';global.window.API = API;\\\");\"",
         "copy-folder": "node -e \"const fs=require('fs'),p=require('path'),[src,dest]=process.argv.slice(1);function copy(s,d){fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(s)){const a=p.join(s,f),b=p.join(d,f);fs.statSync(a).isDirectory()?copy(a,b):fs.copyFileSync(a,b)}}copy(p.resolve(src),p.resolve(dest))\"",

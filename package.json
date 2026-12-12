@@ -4,7 +4,7 @@
     "main": "gulpfile.js",
     "dependencies": {
         "@fullcalendar/moment": "^6.1.5",
-        "@openapitools/openapi-generator-cli": "^2.25.0",
+        "@openapitools/openapi-generator-cli": "^2.44.0",
         "@ttskch/select2-bootstrap4-theme": "^1.5.2",
         "admin-lte": "^3.2.0",
         "autocompleter": "^6.1.1",
@@ -87,9 +87,6 @@
         "sass": "^1.62.1",
         "shelljs": "^0.10.0"
     },
-    "resolutions": {
-        "@openapitools/openapi-generator-cli": "2.25.0"
-    },
     "scripts": {
         "gulp": "gulp",
         "release-OSM": "yarn run develop-OSM && php composer.phar install --no-dev && gulp release",
@@ -102,13 +99,13 @@
         "php-cs-fix": "php composer.phar run format",
         "rector": "vendor/bin/rector process",
         "setup-corepack": "npm install -g corepack && corepack enable",
-        "export-openapi": "php artisan api:openapi:export --output=openapi.json",
+        "export-openapi": "php artisan api:openapi:export --spec-version=3.0.0 --output=openapi.json",
         "update-openapi-client": "npm run copy-vendor-css-folder && npm run-script export-openapi && npm run update-openapi-client-js && npm run update-openapi-client-php",
         "fix-openapi-js": "node -e \"require('fs').writeFileSync('assets/api/src/main.js', \\\"import * as API from './index';global.window.API = API;\\\");\"",
-        "copy-folder": "node -e \"const fs = require('fs'), p = require('path'); const sourceFolder = p.resolve(process.env.SRC); const destFolder = p.resolve(process.env.DEST); const copyFolder = (src, dest) => { if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true }); fs.readdirSync(src).forEach(file => { const srcFile = p.join(src, file); const destFile = p.join(dest, file); if (fs.statSync(srcFile).isDirectory()) copyFolder(srcFile, destFile); else fs.copyFileSync(srcFile, destFile); }); }; copyFolder(sourceFolder, destFolder);\"",
-        "copy-vendor-css-folder": "SRC=./vendor/api-platform/laravel/public DEST=./assets/dist/apiplatform npm run copy-folder",
+        "copy-folder": "node -e \"const fs=require('fs'),p=require('path'),[src,dest]=process.argv.slice(1);function copy(s,d){fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(s)){const a=p.join(s,f),b=p.join(d,f);fs.statSync(a).isDirectory()?copy(a,b):fs.copyFileSync(a,b)}}copy(p.resolve(src),p.resolve(dest))\"",
+        "copy-vendor-css-folder": "npm run copy-folder -- ./vendor/api-platform/laravel/public ./assets/dist/apiplatform",
         "update-openapi-client-js": "npx @openapitools/openapi-generator-cli generate -i openapi.json -g javascript -o assets/api --skip-validate-spec && npm run-script fix-openapi-js && cd ./assets/api && npm install && npx babel src -d dist && cd ../.. && npx browserify -y ./assets/api/dist/main.js -o ./assets/dist/js/api.js",
-        "update-openapi-client-php": "npx @openapitools/openapi-generator-cli generate -i openapi.json -g php -o src/generated --skip-validate-spec && SRC=./src/generated/lib DEST=./src/OpenAPI/Client npm run copy-folder && rm -rf src/generated"
+        "update-openapi-client-php": "npx @openapitools/openapi-generator-cli generate -i openapi.json -g php -o src/generated --skip-validate-spec && npm run copy-folder -- ./src/generated/lib ./src/OpenAPI/Client && rm -rf src/generated"
     },
     "packageManager": "yarn@4.18.1"
 }

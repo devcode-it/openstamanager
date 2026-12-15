@@ -683,12 +683,12 @@ class Fattura extends Document
 
     public function manageRigaSpeseIncasso()
     {
-        if ($this->tipo->dir == 'uscita') {
+        if ($this->tipo->dir == 'uscita' || ($this->isNota() && $this->tipo->dir == 'entrata')) {
             return null;
         }
 
-        $this->load('pagamento');
         $riga = $this->rigaSpeseIncasso;
+        $this->setRelations([]);
         $id_riga_esclusa = $riga?->id ?? 0;
 
         $first_riga_fattura = $this->getRighe()

@@ -102,7 +102,7 @@ if (!empty($type) && $type != 'menu' && $type != 'custom') {
     $_SESSION['module_'.$id_module]['selected'] = [];
     $selezione = array_keys($_SESSION['module_'.$id_module]['selected']);
 
-    $table_id = 'main_'.random_int(0, 99);
+    $table_id = 'main_'.($id_plugin ?: $id_module).'_'.uniqid();
     echo '
     <table data-id_module="'.$id_module.'" data-id_plugin="'.$id_plugin.'" data-id_parent="'.$id_record.'" data-selected="'.implode(';', $selezione).'" id="'.$table_id.'" width="100%" class="table main-records table-hover table-striped '.(!empty($id_plugin) ? '-plugins' : '').'">
             <thead>

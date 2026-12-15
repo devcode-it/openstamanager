@@ -189,5 +189,8 @@ ORDER BY
     `mg_movimenti`.`data` DESC,
     `mg_movimenti`.`created_at` DESC" WHERE `name` = 'Movimenti';
 
+-- Ripristino codice iva precedente
+UPDATE `co_iva` SET `codice` = `codice` - 1000000 WHERE `codice` > 1000000;
+
 -- Colonna Anagrafica su vista Movimenti
 UPDATE `zz_views` SET `query` = "IF(`mg_movimenti`.`reference_type` = 'Modules\\\\Fatture\\\\Fattura', `fattura_an`.`ragione_sociale`, IF(`mg_movimenti`.`reference_type` = 'Modules\\\\DDT\\\\DDT', `ddt_an`.`ragione_sociale`, IF(`mg_movimenti`.`reference_type` = 'Modules\\\\Interventi\\\\Intervento', `intervento_an`.`ragione_sociale`, '')))" WHERE `id_module` = (SELECT `id` FROM `zz_modules` WHERE `name` = 'Movimenti') AND `name` = 'Anagrafica';

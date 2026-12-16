@@ -1065,42 +1065,50 @@ class Fattura extends Document
             $abilita_genera = empty($this->codice_stato_fe) || intval($stato_fe['is_generabile'] ?? 0);
             $this->refresh();
 
-            // Generazione automatica della Fattura Elettronica
             $checks = FatturaElettronica::controllaFattura($this);
             $fattura_elettronica = new FatturaElettronica($this->id);
 
-            if ($abilita_genera && empty($checks)) {
+            // Riferimento alla fattura per i messaggi di avviso
+            $numero_riferimento = $this->numero_esterno ?: $this->numero;
+            $riferimento_fattura = tr('Fattura numero _NUM_ del _DATE_', [
+                '_NUM_' => $numero_riferimento,
+                '_DATE_' => dateFormat($this->data),
+            ]);
+            $link_fattura = \Modules::link('Fatture di vendita', $this->id, tr('Apri'));
+
+            if ($abilita_genera) {
                 $fattura_elettronica->save();
 
                 if (!$fattura_elettronica->isValid()) {
                     $errors = $fattura_elettronica->getErrors();
                     if (is_array($errors) && !empty($errors)) {
-                        flash()->error(tr('Errori nella generazione della fattura elettronica: _ERRORS_', [
+                        flash()->error(tr('Errori nella generazione della fattura elettronica per <b>_FATTURA_</b>: _ERRORS_', [
+                            '_FATTURA_' => $riferimento_fattura,
                             '_ERRORS_' => implode(', ', $errors),
                         ]));
                     } else {
-                        flash()->error(tr('Errori nella generazione della fattura elettronica'));
+                        flash()->error(tr('Errori nella generazione della fattura elettronica per <b>_FATTURA_</b>', [
+                            '_FATTURA_' => $riferimento_fattura,
+                        ]));
                     }
                 }
-            } elseif (!empty($checks)) {
-                // Rimozione eventuale fattura generata erroneamente
-                if ($abilita_genera) {
-                    $fattura_elettronica->delete();
-                }
-                $error_messages = [];
+            }
+
+            if (!empty($checks)) {
+                $message = tr('Controlli fattura elettronica falliti per <b>_FATTURA_</b>', [
+                    '_FATTURA_' => $riferimento_fattura,
+                ]).' '.$link_fattura.':<ul>';
+
                 foreach ($checks as $check) {
-                    if (!empty($check['errors'])) {
-                        foreach ($check['errors'] as $error) {
-                            if (!empty($error)) {
-                                $error_messages[] = strip_tags((string) $error);
-                            }
-                        }
+                    $errors = array_filter($check['errors'] ?? []);
+                    if (!empty($errors)) {
+                        $message .= '<li>'.strip_tags((string) ($check['name'] ?? '')).': '.implode(', ', array_map(fn ($error) => strip_tags((string) $error), $errors)).'</li>';
                     }
                 }
-                if (!empty($error_messages)) {
-                    flash()->warning(tr('Controlli fattura elettronica falliti: _ERRORS_', [
-                        '_ERRORS_' => implode(', ', $error_messages),
-                    ]));
+                $message .= '</ul>';
+
+                if (str_contains($message, '<li>')) {
+                    flash()->warning($message);
                 }
             }
         }

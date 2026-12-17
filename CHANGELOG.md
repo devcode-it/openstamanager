@@ -4,6 +4,7 @@ Tutti i maggiori cambiamenti di questo progetto saranno documentati in questo fi
 
 Il formato utilizzato è basato sulle linee guida di [Keep a Changelog](http://keepachangelog.com/), e il progetto segue il [Semantic Versioning](http://semver.org/) per definire le versioni delle release.
 
+- [2.11.4 (2026-12-18)](#2114-2026-12-18)
 - [2.11.3 (2026-11-24)](#2113-2026-11-24)
 - [2.11.2 (2026-11-13)](#2112-2026-11-13)
 - [2.11.1 (2026-06-30)](#2111-2026-06-30)
@@ -30,6 +31,20 @@ Il formato utilizzato è basato sulle linee guida di [Keep a Changelog](http://k
 - [2.7.2 (2025-03-26)](#272-2025-03-26)
 - [2.7.1 (2025-03-05)](#271-2025-03-05)
 - [2.7 (2025-02-12)](#27-2025-02-12)
+
+## 2.11.4 (2026-12-18)
+
+### Modificato (Changed)
+- Adeguamento al Testo Unico IVA (D.Lgs. 19 gennaio 2026, n. 10), efficace dal 1° gennaio 2027: aggiornati i riferimenti normativi nelle descrizioni dei codici Natura, Regime Fiscale e Tipo Documento e sostituiti i codici IVA con riferimenti normativi precedenti
+- Aggiornate le traduzioni per i nuovi riferimenti normativi della fatturazione elettronica
+
+### Fixed
+- Corretta la generazione del mastrino, ora basata sulla data di competenza invece della data di registrazione
+- Ottimizzata le query delle viste di Movimenti e Fatture di vendita, aggiunti indici per migliorare le prestazioni
+- Corrette le date di rinnovo dei contratti da azioni di gruppo
+- Corretti i limiti delle coordinate nelle mappe di Anagrafiche, Attività e Mappa, con correzione delle coordinate fuori dai limiti geografici
+- Corretto il selettore dell'articolo, ora visualizza gli Ultimi prezzi e non resta più bloccato dopo l'apertura della modale di modifica riga
+- Corretta la generazione degli id univoci per le tabelle create nei plugin
 
 ## 2.11.3 (2026-11-24)
 

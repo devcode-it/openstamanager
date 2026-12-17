@@ -30,7 +30,6 @@
         "fullcalendar-scheduler": "^6.1.5",
         "geocomplete": "^1.7.0",
         "gl-matrix": "^3.4.3",
-        "hotkeys-js": "^4.0.0",
         "html5sortable": "^0.14.0",
         "inputmask": "^3.3.9",
         "ismobilejs": "^1.1.1",
@@ -83,6 +82,7 @@
         "gulp-sass": "^6.0.0",
         "gulp-stylus": "^3.0.0",
         "gulp-uglify": "^3.0.2",
+        "hotkeys-js": "^4.0.0",
         "inquirer": "^13.2.0",
         "main-bower-files": "^2.13.1",
         "md5-file": "^5.0.0",
@@ -106,7 +106,8 @@
         "setup-corepack": "npm install -g corepack && corepack enable",
         "export-openapi": "php artisan api:openapi:export --output=openapi.json",
         "fix-openapi-js": "node -e \"require('fs').writeFileSync('assets/api/src/main.js', \\\"import * as API from './index';global.window.API = API;\\\");\"",
-        "update-openapi-client": "npm run-script export-openapi && npx @openapitools/openapi-generator-cli generate -i openapi.json -g javascript -o assets/api --skip-validate-spec && npm run-script fix-openapi-js && cd ./assets/api && npm install && npx babel src -d dist && cd ../.. && npx browserify -y ./assets/api/dist/main.js -o ./assets/dist/js/api.js"
+        "downgrade-openapi": "node -e \"const fs=require('fs');const s=JSON.parse(fs.readFileSync('openapi.json','utf8'));s.openapi='3.1.0';fs.writeFileSync('openapi.json',JSON.stringify(s,null,2));\"",
+        "update-openapi-client": "npm run-script export-openapi && npm run-script downgrade-openapi && npx @openapitools/openapi-generator-cli generate -i openapi.json -g javascript -o assets/api --skip-validate-spec && npm run-script fix-openapi-js && cd ./assets/api && npm install && npx babel src -d dist && cd ../.. && npx browserify -y ./assets/api/dist/main.js -o ./assets/dist/js/api.js"
     },
     "packageManager": "yarn@4.18.1"
 }

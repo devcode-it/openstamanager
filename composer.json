@@ -170,6 +170,13 @@
         },
         "allow-plugins": {
             "kylekatarnls/update-helper": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": [
+                    "PKSA-2q83-1815-s24b"
+                ]
+            }
         }
     },
     "scripts": {

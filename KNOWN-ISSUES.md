@@ -8,9 +8,34 @@ Le problematiche sono organizzate per versione di release in ordine cronologico 
 
 - **Descrizione**: Una breve spiegazione del problema riscontrato
 - **Commit di risoluzione**: Link diretto al commit GitHub che contiene la correzione del bug
-
 ---
 
+#### 2.11.3 - 24/11/2026
+
+##### Problemi noti
+- Ottimizzate le query delle viste di Movimenti e Fatture di vendita che impiegavano diversi minuti a caricare i record 
+https://github.com/devcode-it/openstamanager/commit/fda3417 
+https://github.com/devcode-it/openstamanager/commit/d48573a
+
+- Corretti i limiti delle coordinate nelle mappe di Anagrafiche, Attività e Mappa che altrimenti permettevano di inserire coordinate non valide, rompendo la visualizzazione della mappa https://github.com/devcode-it/openstamanager/commit/cdb9853
+
+- Quando veniva aperta la modale di modifica riga di un articolo non funzionavano le sezioni 'Ultimi prezzi' e una volta chiusa la modale non era più possibile inserire un altro articolo 
+https://github.com/devcode-it/openstamanager/commit/d8010f6 
+https://github.com/devcode-it/openstamanager/commit/18b0526
+
+
+---
+#### 2.11.2 - 13/11/2026
+
+##### Problemi noti
+- In caso di prima installazione non era possibile installare il gestionale: la procedura si bloccava sulla schermata "Installazione in corso...", nel database venivano scritte soltanto 3 tabelle vuote e non compariva alcun avviso, né a video né nei log.
+La causa era un refuso nella query di aggiornamento 2.11.2 relativa al segmento Scadenzario completo.
+https://github.com/devcode-it/openstamanager/commit/ba4f127d2
+
+- Quando venivano aggiunte più rate di scadenza per le fatture compilando solo il campo 'data concordata', la generazione della FE non considerava tali scadenze, usando un valore non valido gg/mm/-0001 portando al conseguente scarto della fattura
+https://github.com/devcode-it/openstamanager/commit/9ba79f397
+
+---
 #### 2.11.1 - 30/06/2026
 
 ##### Problemi noti
@@ -37,6 +62,68 @@ https://github.com/devcode-it/openstamanager/commit/5b01a18cd
 
 - Corretta estrazione valori iban
 https://github.com/devcode-it/openstamanager/commit/fe98f9703
+
+- Corretto collegamento del preventivo alle righe dei documenti
+https://github.com/devcode-it/openstamanager/commit/f90eea79f
+
+- Corretta verifica disponibilità quantità in evasione ordini in attività
+https://github.com/devcode-it/openstamanager/commit/22e91056e
+
+- Corretta gestione seriali evasi in attività
+https://github.com/devcode-it/openstamanager/commit/31b59de60
+
+- Corretto cambio stato automatico tra documenti collegati
+https://github.com/devcode-it/openstamanager/commit/9e4d85619
+
+- Corretto aggiornamento stato dei DDT da azioni di gruppo
+https://github.com/devcode-it/openstamanager/commit/d56b82c4c
+
+- Corretti segni degli importi nelle note di credito in fatturazione elettronica
+https://github.com/devcode-it/openstamanager/commit/bd398c350
+
+- Corretti riferimenti ai documenti di vendita nelle fatture elettroniche
+https://github.com/devcode-it/openstamanager/commit/7e063271e
+
+- Corretto invio fatture elettroniche da azioni di gruppo (codice ERR - Trasmissione non riuscita)
+https://github.com/devcode-it/openstamanager/commit/fa5120a71
+
+- Corretta gestione scadenze note di credito
+https://github.com/devcode-it/openstamanager/commit/f768af775
+
+- Corretto conteggio tipi scadenze (#1893)
+https://github.com/devcode-it/openstamanager/commit/84a7c0b09
+
+- Corretta impostazione data nelle presentazioni bancarie
+https://github.com/devcode-it/openstamanager/commit/3f9d692dd
+
+- Corretto calcolo IVA per la riga marca da bollo
+https://github.com/devcode-it/openstamanager/commit/eacd36bad
+
+- Corretta importazione file ricevute da script in cron
+https://github.com/devcode-it/openstamanager/commit/a6209e386
+
+- Aggiunto fallback sull'ultima ricevuta per avviso fatture scartate
+https://github.com/devcode-it/openstamanager/commit/9449f25d6
+
+- Corretta ricerca globale che restituiva un solo risultato in presenza di segmenti con filtro (#1852)
+https://github.com/devcode-it/openstamanager/commit/34fa6a150
+
+- Corretto filtro segmento Scadenzario completo
+https://github.com/devcode-it/openstamanager/commit/82ce23bf0
+
+- Corretto plugin Pianificazione interventi nella gestione e salvataggio dei promemoria
+https://github.com/devcode-it/openstamanager/commit/1aa2e6e36
+https://github.com/devcode-it/openstamanager/commit/8964d14c8
+https://github.com/devcode-it/openstamanager/commit/aa7e7d745
+
+- Corretto controllo token scaduto per invio mail
+https://github.com/devcode-it/openstamanager/commit/fe0762b13
+
+- Corretto salvataggio template email
+https://github.com/devcode-it/openstamanager/commit/3687ab692
+
+- Corretta gestione backup opzione senza gli allegati
+https://github.com/devcode-it/openstamanager/commit/a4f28f07f
 
 
 ---

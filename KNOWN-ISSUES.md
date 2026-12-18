@@ -21,6 +21,21 @@ Le problematiche sono organizzate per versione di release in ordine cronologico 
 #### 2.11.3 - 24/11/2026
 
 ##### Problemi noti
+- Ottimizzate le query delle viste di Movimenti e Fatture di vendita che impiegavano diversi minuti a caricare i record 
+https://github.com/devcode-it/openstamanager/commit/fda3417 
+https://github.com/devcode-it/openstamanager/commit/d48573a
+
+- Corretti i limiti delle coordinate nelle mappe di Anagrafiche, Attività e Mappa che altrimenti permettevano di inserire coordinate non valide, rompendo la visualizzazione della mappa https://github.com/devcode-it/openstamanager/commit/cdb9853
+
+- Quando veniva aperta la modale di modifica riga di un articolo non funzionavano le sezioni 'Ultimi prezzi' e una volta chiusa la modale non era più possibile inserire un altro articolo 
+https://github.com/devcode-it/openstamanager/commit/d8010f6 
+https://github.com/devcode-it/openstamanager/commit/18b0526
+
+
+---
+#### 2.11.2 - 13/11/2026
+
+##### Problemi noti
 - In caso di prima installazione non era possibile installare il gestionale: la procedura si bloccava sulla schermata "Installazione in corso...", nel database venivano scritte soltanto 3 tabelle vuote e non compariva alcun avviso, né a video né nei log.
 La causa era un refuso nella query di aggiornamento 2.11.2 relativa al segmento Scadenzario completo.
 https://github.com/devcode-it/openstamanager/commit/ba4f127d2
@@ -30,9 +45,33 @@ https://github.com/devcode-it/openstamanager/commit/9ba79f397
 
 
 ---
-#### 2.11.2 - 13/11/2026
+#### 2.11.1 - 30/06/2026
 
 ##### Problemi noti
+- Corretta trigger evasione nel caso di note di credito a storno di fatture collegate a ddt
+https://github.com/devcode-it/openstamanager/commit/ad4336e73
+
+- Corretta inizializzazione imponibile a 0 per evitare eccezioni con NULL
+https://github.com/devcode-it/openstamanager/commit/5fcfe5c22
+
+- Corretto errore JavaScript nel controllo totali delle fatture elettroniche di vendita
+https://github.com/devcode-it/openstamanager/commit/a41ea3f38
+
+- IVA errata nell'importazione sessioni nelle fatture di vendita e prezzi non aggiornati per articoli eliminati
+https://github.com/devcode-it/openstamanager/commit/fe2a91416
+
+- Corretta SQL injection modulo segmenti
+https://github.com/devcode-it/openstamanager/commit/d39d057df
+
+- Corretto footer template di stampa fatture
+https://github.com/devcode-it/openstamanager/commit/d4986e931
+
+- Corretta registrazione automatica del pagamento con movimenti contabili errati
+https://github.com/devcode-it/openstamanager/commit/5b01a18cd
+
+- Corretta estrazione valori iban
+https://github.com/devcode-it/openstamanager/commit/fe98f9703
+
 - Corretto collegamento del preventivo alle righe dei documenti
 https://github.com/devcode-it/openstamanager/commit/f90eea79f
 
@@ -94,35 +133,6 @@ https://github.com/devcode-it/openstamanager/commit/3687ab692
 
 - Corretta gestione backup opzione senza gli allegati
 https://github.com/devcode-it/openstamanager/commit/a4f28f07f
-
-
----
-#### 2.11.1 - 30/06/2026
-
-##### Problemi noti
-- Corretta trigger evasione nel caso di note di credito a storno di fatture collegate a ddt
-https://github.com/devcode-it/openstamanager/commit/ad4336e73
-
-- Corretta inizializzazione imponibile a 0 per evitare eccezioni con NULL
-https://github.com/devcode-it/openstamanager/commit/5fcfe5c22
-
-- Corretto errore JavaScript nel controllo totali delle fatture elettroniche di vendita
-https://github.com/devcode-it/openstamanager/commit/a41ea3f38
-
-- IVA errata nell'importazione sessioni nelle fatture di vendita e prezzi non aggiornati per articoli eliminati
-https://github.com/devcode-it/openstamanager/commit/fe2a91416
-
-- Corretta SQL injection modulo segmenti
-https://github.com/devcode-it/openstamanager/commit/d39d057df
-
-- Corretto footer template di stampa fatture
-https://github.com/devcode-it/openstamanager/commit/d4986e931
-
-- Corretta registrazione automatica del pagamento con movimenti contabili errati
-https://github.com/devcode-it/openstamanager/commit/5b01a18cd
-
-- Corretta estrazione valori iban
-https://github.com/devcode-it/openstamanager/commit/fe98f9703
 
 
 ---

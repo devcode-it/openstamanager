@@ -61,6 +61,9 @@ class FatturaElettronica implements \Stringable
     /** @var array XML della fattura */
     protected $xml;
 
+    /** @var array|null Errori di validazione XSD dello schema ufficiale */
+    protected $schema_errors;
+
     private array $fatture_collegate = [];
     private array $errors = [];
     private array $ddt = [];
@@ -258,7 +261,111 @@ class FatturaElettronica implements \Stringable
             $this->toXML();
         }
 
-        return $this->validator->getErrors();
+        $validator_errors = $this->validator->getErrors();
+        $schema_errors = $this->validateSchema();
+
+        // Un campo già segnalato da un errore di schema dettagliato non viene
+        // ripetuto anche come semplice nome di campo
+        $errors = array_values(array_filter($validator_errors, function ($error) use ($schema_errors) {
+            $error = (string) $error;
+            foreach ($schema_errors as $schema_error) {
+                if (stripos($schema_error, "Element '".$error."'") !== false) {
+                    return false;
+                }
+
+                if (stripos($schema_error, '<b>'.$error.'</b>') === 0) {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
+
+        return array_merge($errors, $schema_errors);
+    }
+
+    /**
+     * Valida l'XML della fattura contro lo schema ufficiale FatturaPA 1.2.3 (FPR12/FPA12).
+     * Se il file XSD non è presente la validazione viene saltata.
+     *
+     * @return array Elenco degli errori di schema
+     */
+    public function validateSchema()
+    {
+        if (isset($this->schema_errors)) {
+            return $this->schema_errors;
+        }
+
+        $this->schema_errors = [];
+
+        $xsd_path = base_dir().'/plugins/exportFE/xsd/Schema_VFPR12_v1.2.3.xsd';
+        if (!is_file($xsd_path) || empty($this->xml)) {
+            return $this->schema_errors;
+        }
+
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+
+        if ($dom->loadXML($this->xml) && $dom->schemaValidate($xsd_path)) {
+            libxml_clear_errors();
+        } else {
+            foreach (libxml_get_errors() as $libxml_error) {
+                $this->schema_errors[] = $this->formatSchemaError($libxml_error);
+            }
+            libxml_clear_errors();
+        }
+
+        libxml_use_internal_errors(false);
+
+        return $this->schema_errors;
+    }
+
+    /**
+     * Traduce un errore libxml della validazione XSD in un messaggio comprensibile all'utente finale.
+     *
+     * @return string
+     */
+    protected function formatSchemaError($error)
+    {
+        $message = trim((string) $error->message);
+
+        if (!preg_match("/^(Element|Attribute) '([^']+)': \\[facet '([^']+)'\\] (.+)$/i", $message, $matches)) {
+            return $message;
+        }
+
+        $nome = '<b>'.$matches[2].'</b>';
+        $facet = strtolower($matches[3]);
+        $dettaglio = trim($matches[4], '. ');
+
+        preg_match("/The value '(.*?)' is/", $dettaglio, $value_match);
+        $valore = $value_match[1] ?? '';
+        $valore_descrizione = $valore === '' ? 'vuoto' : '"'.$valore.'"';
+
+        switch ($facet) {
+            case 'enumeration':
+                $testo = $nome.': il valore '.$valore_descrizione.' non è tra quelli ammessi';
+                break;
+
+            case 'pattern':
+                $testo = $nome.': il valore '.$valore_descrizione.' non rispetta il formato richiesto';
+                break;
+
+            case 'minlength':
+                preg_match("/minimum length of '(\d+)'/", $dettaglio, $limit_match);
+                $testo = $nome.': il valore '.$valore_descrizione.' è troppo corto (minimo '.($limit_match[1] ?? '?').' caratteri)';
+                break;
+
+            case 'maxlength':
+                preg_match("/maximum length of '(\d+)'/", $dettaglio, $limit_match);
+                $testo = $nome.': il valore '.$valore_descrizione.' è troppo lungo (massimo '.($limit_match[1] ?? '?').' caratteri)';
+                break;
+
+            default:
+                $testo = $nome.' ['.$facet.']: '.$dettaglio;
+                break;
+        }
+
+        return $testo;
     }
 
     /**

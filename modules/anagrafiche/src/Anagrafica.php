@@ -230,6 +230,16 @@ class Anagrafica extends Model
             $this->geolocalizzazione();
         }
 
+        if (isset($this->tipo) && empty($this->tipo)) {
+            if (!empty($this->p_iva)) {
+                $this->tipo = 'Azienda';
+            } elseif (!empty($this->codice_fiscale)) {
+                $this->tipo = 'Privato';
+            } else {
+                $this->tipo = 'Azienda';
+            }
+        }
+
         return parent::save($options);
     }
 

@@ -50,6 +50,27 @@ function getIvaDichiarazione() {
     return $iva;
 }
 
+function gestisciFEErrori($results) {
+    foreach ((array) $results as $info) {
+        $errori = $info['errori'] ?? [];
+        $avvisi = $info['avvisi'] ?? [];
+
+        if (!empty($errori)) {
+            $lista = '<ul>'.implode('', array_map(function ($errore) {
+                return '<li>'.$errore.'</li>';
+            }, $errori)).'</ul>';
+            flash()->error(tr('La fattura elettronica presenta le seguenti anomalie:').$lista);
+        }
+
+        if (!empty($avvisi)) {
+            $lista_avvisi = '<ul>'.implode('', array_map(function ($avviso) {
+                return '<li>'.$avviso.'</li>';
+            }, $avvisi)).'</ul>';
+            flash()->warning(tr('La fattura elettronica presenta le seguenti osservazioni:').$lista_avvisi);
+        }
+    }
+}
+
 $module = Module::find($id_module);
 $op = post('op');
 if ($module->name == 'Fatture di vendita') {
@@ -206,52 +227,15 @@ switch ($op) {
 
 
         $anagrafica = Anagrafica::find($fattura->id_anagrafica);
+        $results = [];
         if ($anagrafica->tipo === 'Privato' && $fattura->is_fattura_conto_terzi) {
             flash()->warning(tr('L\'anagrafica selezionata è del tipo "Privato", correggere la tipologia dalla scheda anagrafica!'));
         } else {
             $results = $fattura->save();
-            $message = '';
             flash()->info(tr('Fattura modificata correttamente!'));
         }
 
-        $results = $results ?? [];
-        
-        foreach ($results as $numero => $result) {
-            foreach ($result as $title => $links) {
-                foreach ($links as $link => $errors) {
-                    if (empty($title)) {
-                        flash()->warning(tr('La fattura elettronica num. _NUM_ potrebbe avere delle irregolarità!', [
-                            '_NUM_' => $numero,
-                        ]).' '.tr('Controllare i seguenti campi: _LIST_', [
-                            '_LIST_' => implode(', ', $errors),
-                        ]).'.');
-                    } else {
-                        $message .= '
-                            <p><b>'.prepareToField($title).' '.prepareToField($link).'</b></p>
-                            <ul>';
-
-                        foreach ($errors as $error) {
-                            if (!empty($error)) {
-                                $message .= '
-                                    <li>'.prepareToField($error).'</li>';
-                            }
-                        }
-
-                        $message .= '
-                            </ul>';
-                    }
-                }
-            }
-        }
-
-        if ($message) {
-            // Messaggi informativi sulle problematiche
-            $message = tr('La fattura elettronica numero _NUM_ non è stata generata a causa di alcune informazioni mancanti', [
-                '_NUM_' => $numero,
-            ]).':'.$message;
-
-            flash()->warning($message);
-        }
+        gestisciFEErrori($results);
 
         // Controllo sulla presenza di fattura di acquisto con lo stesso numero secondario nello stesso periodo
         $direzione = $fattura->direzione;
@@ -1006,7 +990,9 @@ switch ($op) {
         // Modifica finale dello stato
         if (post('create_document') == 'on') {
             $fattura->id_stato = post('id_stato');
-            $fattura->save();
+            $risultati = $fattura->save();
+
+            gestisciFEErrori($risultati);
         }
 
         ricalcola_costiagg_fattura($id_record);
@@ -1060,7 +1046,9 @@ switch ($op) {
 
         $stato = Stato::find(post('id_stato'));
         $nota->stato()->associate($stato);
-        $nota->save();
+        $risultati = $nota->save();
+
+        gestisciFEErrori($risultati);
 
         $id_record = $nota->id;
 

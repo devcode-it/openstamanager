@@ -632,7 +632,7 @@ class Fattura extends Document
         $this->gestioneDichiarazioniIntento($dichiarazione_precedente);
 
         // Generazione automatica fattura elettronica
-        $this->gestioneFatturaElettronica($id_stato_precedente, $id_stato_bozza, $id_stato_emessa, $id_stato_attuale);
+        return $this->gestioneFatturaElettronica($id_stato_precedente, $id_stato_bozza, $id_stato_emessa, $id_stato_attuale);
     }
 
     #[\Override]
@@ -1067,6 +1067,9 @@ class Fattura extends Document
      */
     protected function gestioneFatturaElettronica($id_stato_precedente, $id_stato_bozza, $id_stato_emessa, $id_stato_attuale)
     {
+        $errori = [];
+        $avvisi = [];
+
         if ($this->direzione == 'entrata' && $id_stato_precedente == $id_stato_bozza && $id_stato_attuale == $id_stato_emessa) {
             $stato_fe = StatoFE::find($this->codice_stato_fe);
             $abilita_genera = empty($this->codice_stato_fe) || intval($stato_fe['is_generabile'] ?? 0);
@@ -1074,42 +1077,60 @@ class Fattura extends Document
 
             // Generazione automatica della Fattura Elettronica
             $checks = FatturaElettronica::controllaFattura($this);
+            foreach ($checks as $check) {
+                $campi = array_filter($check['errors'] ?? []);
+                if (empty($campi)) {
+                    continue;
+                }
+
+                $nome = '<b>'.trim((string) $check['name']).'</b>';
+                $errori_campi = [];
+                $avvisi_campi = [];
+                foreach ($campi as $campo) {
+                    if (stripos((string) $campo, 'tipologia') !== false) {
+                        $avvisi_campi[] = (string) $campo;
+                    } else {
+                        $errori_campi[] = (string) $campo;
+                    }
+                }
+
+                if (!empty($errori_campi)) {
+                    $errori[] = $nome.': '.implode(', ', array_map('strip_tags', $errori_campi));
+                }
+
+                if (!empty($avvisi_campi)) {
+                    $avvisi[] = $nome.': '.implode(', ', array_map('strip_tags', $avvisi_campi));
+                }
+            }
+
             $fattura_elettronica = new FatturaElettronica($this->id);
 
-            if ($abilita_genera && empty($checks)) {
+            if ($abilita_genera) {
                 $fattura_elettronica->save();
 
                 if (!$fattura_elettronica->isValid()) {
                     $errors = $fattura_elettronica->getErrors();
                     if (is_array($errors) && !empty($errors)) {
-                        flash()->error(tr('Errori nella generazione della fattura elettronica: _ERRORS_', [
-                            '_ERRORS_' => implode(', ', $errors),
-                        ]));
-                    } else {
-                        flash()->error(tr('Errori nella generazione della fattura elettronica'));
-                    }
-                }
-            } elseif (!empty($checks)) {
-                // Rimozione eventuale fattura generata erroneamente
-                if ($abilita_genera) {
-                    $fattura_elettronica->delete();
-                }
-                $error_messages = [];
-                foreach ($checks as $check) {
-                    if (!empty($check['errors'])) {
-                        foreach ($check['errors'] as $error) {
-                            if (!empty($error)) {
-                                $error_messages[] = strip_tags((string) $error);
-                            }
+                        foreach ($errors as $error) {
+                            $errori[] = (string) $error;
                         }
+                    } else {
+                        $errori[] = tr('Errori nella generazione della fattura elettronica');
                     }
-                }
-                if (!empty($error_messages)) {
-                    flash()->warning(tr('Controlli fattura elettronica falliti: _ERRORS_', [
-                        '_ERRORS_' => implode(', ', $error_messages),
-                    ]));
                 }
             }
+
+            return [
+                $this->id => [
+                    'numero' => $this->numero_esterno ?: $this->numero,
+                    'errori' => $errori,
+                    'avvisi' => $avvisi,
+                ],
+            ];
         }
+
+        return $errori;
     }
+
+    
 }

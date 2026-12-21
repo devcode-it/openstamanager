@@ -33,9 +33,11 @@ switch (filter('op')) {
             if (!$fattura_pa->isValid()) {
                 $errors = $fattura_pa->getErrors();
 
-                flash()->warning(tr('La fattura elettronica potrebbe avere delle irregolarità!').' '.tr('Controllare i seguenti campi: _LIST_', [
-                    '_LIST_' => implode(', ', $errors),
-                ]).'.');
+                flash()->error(tr('La fattura elettronica potrebbe avere delle irregolarità!').' '.tr('Controllare i seguenti campi:<ul> _LIST_ </ul>', [
+                    '_LIST_' => implode('', array_map(function ($error) {
+                        return '<li>'.(string) $error.'</li>';
+                    }, $errors)),
+                ]));
             }
         } else {
             flash()->error(tr('Impossibile generare la fattura elettronica'));

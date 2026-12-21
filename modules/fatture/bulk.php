@@ -566,6 +566,7 @@ switch (post('op')) {
 
     case 'change_status':
         $list = [];
+        $problemi = [];
         $new_stato = Stato::where('name', 'Emessa')->first()->id;
         $fatture = Fattura::vendita()
             ->whereIn('id', $id_records)
@@ -603,47 +604,48 @@ switch (post('op')) {
 
             if ($stato_precedente->getTranslation('title') == 'Bozza' && $fattura->isFiscale()) {
                 $fattura->stato()->associate($new_stato);
-                $results = $fattura->save();
-                $message = '';
+                $results = (array) $fattura->save();
 
-                foreach ($results as $numero => $result) {
-                    foreach ($result as $title => $links) {
-                        foreach ($links as $link => $errors) {
-                            if (empty($title)) {
-                                flash()->warning(tr('La fattura elettronica num. _NUM_ potrebbe avere delle irregolarità!', [
-                                    '_NUM_' => $numero,
-                                ]).' '.tr('Controllare i seguenti campi: _LIST_', [
-                                    '_LIST_' => implode(', ', $errors),
-                                ]).'.');
-                            } else {
-                                $message .= '
-                                    <p><b>'.$title.' '.$link.'</b></p>
-                                    <ul>';
-
-                                foreach ($errors as $error) {
-                                    if (! empty($error)) {
-                                        $message .= '
-                                            <li>'.$error.'</li>';
-                                    }
-                                }
-
-                                $message .= '
-                                    </ul>';
-                            }
-                        }
-                    }
-                }
-
-                if ($message) {
-                    // Messaggi informativi sulle problematiche
-                    $message = tr('La fattura elettronica numero _NUM_ non è stata generata a causa di alcune informazioni mancanti', [
-                        '_NUM_' => $numero,
-                    ]).':'.$message;
-
-                    flash()->warning($message);
+                foreach ($results as $id => $info) {
+                    $problemi[$id] = $info;
                 }
 
                 array_push($list, $fattura->numero_esterno);
+            }
+        }
+
+        if (! empty($problemi)) {
+            $lista_errori = '';
+            $lista_avvisi = '';
+            foreach ($problemi as $id => $info) {
+                $riferimento = Modules::link('Fatture di vendita', $id, '<b>'.tr('Fattura num. _NUM_', [
+                    '_NUM_' => $info['numero'],
+                ]).'</b>');
+
+                if (!empty($info['errori'])) {
+                    $lista_errori .= '
+                    <p>'.$riferimento.'</p>
+                    <ul>';
+                    foreach ($info['errori'] as $errore) {
+                        $lista_errori .= '
+                        <li>'.$errore.'</li>';
+                    }
+                    $lista_errori .= '
+                    </ul>';
+                }
+
+                if (!empty($info['avvisi'])) {
+                    $lista_avvisi .= '
+                    <p>'.$riferimento.': '.implode(', ', $info['avvisi']).'</p>';
+                }
+            }
+
+            if (!empty($lista_errori)) {
+                flash()->error(tr('Le seguenti fatture presentano anomalie nella fattura elettronica:').$lista_errori);
+            }
+
+            if (!empty($lista_avvisi)) {
+                flash()->warning(tr('Le seguenti fatture presentano osservazioni nella fattura elettronica:').$lista_avvisi);
             }
         }
 

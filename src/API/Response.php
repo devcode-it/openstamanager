@@ -171,6 +171,11 @@ class Response
                 $array['status'] = self::$status['ok']['code'];
             }
 
+            // Header WWW-Authenticate per risposte non autorizzate (RFC 6750)
+            if ($array['status'] == self::$status['unauthorized']['code']) {
+                header('WWW-Authenticate: Bearer realm="API"');
+            }
+
             // Aggiunta del messaggio in base allo status
             if (empty($array['message'])) {
                 $codes = array_column(self::$status, 'code');
@@ -237,6 +242,12 @@ class Response
                     $request = \Filter::getGET();
                 }
 
+                // Autenticazione tramite header Authorization: Bearer (precedenza su body e GET)
+                $bearer = self::getBearerToken();
+                if (!empty($bearer)) {
+                    $request['token'] = $bearer;
+                }
+
                 if (empty($request['token'])) {
                     $request['token'] = '';
                 }
@@ -248,6 +259,65 @@ class Response
         }
 
         return $request;
+    }
+
+    /**
+     * Restituisce il token presente nell'header Authorization con schema Bearer.
+     *
+     * Legge prima $_SERVER['HTTP_AUTHORIZATION'] e, in fallback, l'header
+     * Authorization recuperato tramite getallheaders() (dove disponibile).
+     * Restituisce null se lo schema non è Bearer o il token è assente.
+     *
+     * @return string|null
+     */
+    public static function getBearerToken()
+    {
+        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? null;
+
+        if (empty($header) && function_exists('getallheaders')) {
+            foreach (getallheaders() as $name => $value) {
+                if (strtolower((string) $name) == 'authorization') {
+                    $header = $value;
+
+                    break;
+                }
+            }
+        }
+
+        if (empty($header) || !is_string($header)) {
+            return null;
+        }
+
+        if (!preg_match('/^Bearer\s+(.+)$/i', trim($header), $matches)) {
+            return null;
+        }
+
+        $token = trim($matches[1]);
+
+        return $token === '' ? null : $token;
+    }
+
+    /**
+     * Maschera un token per la registrazione nei log, conservando
+     * prefisso e suffisso per la correlazione senza esporre il valore.
+     *
+     * @param string|null $token
+     *
+     * @return string
+     */
+    public static function maskToken($token)
+    {
+        $token = (string) $token;
+
+        if ($token === '') {
+            return '';
+        }
+
+        if (strlen($token) <= 8) {
+            return '***';
+        }
+
+        return substr($token, 0, 3).'***'.substr($token, -3);
     }
 
     /**
@@ -279,9 +349,9 @@ class Response
             'sedi' => 'Anagrafiche',
             'movimenti_articolo' => 'Articoli',
             'articoli' => 'Articoli',
-            'login' => 'Utenti',
-            'logout' => 'Utenti',
-            'folder_size' => 'StatoServizi',
+            'login' => 'Utenti e permessi',
+            'logout' => 'Utenti e permessi',
+            'folder_size' => 'Stato dei servizi',
             'tipi_intervento' => 'Tipi di intervento',
             'stati_intervento' => 'Stati di intervento',
             'stati_preventivo' => 'Stati dei preventivi',

@@ -50,6 +50,7 @@ if ($config['rate_limiting']['enabled'] ?? false) {
 // Permesso di accesso all'API da ogni dispositivo
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, GET, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Authorization, Content-Type');
 
 try {
     $response = Response::manage();
@@ -82,9 +83,9 @@ OperationLog::setInfo('id_module', $info['id_module']);
 OperationLog::setInfo('id_api', $api->id);
 OperationLog::setInfo('level', $level);
 
-// Aggiungo il contenuto della richiesta
+// Aggiungo il contenuto della richiesta (il token viene mascherato per sicurezza)
 $context = [
-    'token' => get('token'),
+    'token' => Response::maskToken(get('token')),
     'resource' => get('resource'),
     'filter' => get('filter'),
     'total-count' => $result['total-count'],

@@ -153,6 +153,13 @@ class Manager
             $columns = $database->fetchArray('SHOW COLUMNS FROM `'.$table.'`');
             $column_names = array_column($columns, 'Field');
             $select = array_intersect($select, $column_names);
+
+            // Qualifica le colonne con il nome tabella per evitare ambiguità in presenza di join
+            foreach ($select as $key => $s) {
+                if (!str_contains((string) $s, '.')) {
+                    $select[$key] = $table.'.'.$s;
+                }
+            }
         }
 
         if (!empty($response['where'])) {

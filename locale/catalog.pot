@@ -16494,7 +16494,7 @@ msgid "Pagina _PAGE_ di _TOTAL_"
 msgstr ""
 
 #: templates/base/footer.php:34
-msgid "Generato con OpenSTAManager"
+msgid "Generato con _NAME_"
 msgstr ""
 
 #: templates/base/header.php:39 templates/dashboard/header.php:27 templates/dashboard_settimanale/header.php:27
@@ -16788,7 +16788,7 @@ msgid "Data evasione"
 msgstr ""
 
 #: templates/partitario_mastrino/footer.php:25 templates/scadenzario/footer.php:25
-msgid "Generato con OpenSTAManager il _DATE_"
+msgid "Generato con _NAME_ il _DATE_"
 msgstr ""
 
 #: templates/partitario_mastrino/piece.php:34

@@ -150,6 +150,57 @@ function setting($name)
 }
 
 /**
+ * Restituisce il nome dell'applicazione per la personalizzazione grafica (white label).
+ *
+ * @since 2.12
+ *
+ * @return string
+ */
+function app_name()
+{
+    return setting('Nome applicazione') ?: tr('OpenSTAManager');
+}
+
+/**
+ * Restituisce il link da visualizzare nel footer dell'applicazione.
+ *
+ * @since 2.12
+ *
+ * @return string
+ */
+function app_link()
+{
+    return setting('Link footer') ?: tr('https://www.openstamanager.com');
+}
+
+/**
+ * Restituisce il percorso del logo da visualizzare nella schermata di login.
+ *
+ * @since 2.12
+ *
+ * @return string
+ */
+function login_logo()
+{
+    $logo = App::getPaths()['img'].'/logo_completo.png';
+
+    $login_logo_setting = setting('Login logo');
+    if (!empty($login_logo_setting)) {
+        try {
+            $login_logo_file = Models\Upload::find($login_logo_setting);
+        } catch (Exception $e) {
+            $login_logo_file = null;
+        }
+
+        if (!empty($login_logo_file)) {
+            $logo = base_path_osm().'/files/impostazioni/'.$login_logo_file->filename;
+        }
+    }
+
+    return $logo;
+}
+
+/**
  * Restituisce l'oggetto dedicato alla gestione dei messaggi per l'utente.
  *
  * @since 2.4.2

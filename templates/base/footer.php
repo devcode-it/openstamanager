@@ -31,7 +31,9 @@ return '
 <table style="color:#aaa; font-size:8px;">
 <tr>
     <td align="left" style="width:97mm;">
-        '.tr('Generato con OpenSTAManager').'
+        '.tr('Generato con _NAME_', [
+    '_NAME_' => app_name(),
+]).'
     </td>
 
     <td class="text-right" style="width:97mm;">

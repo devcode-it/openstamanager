@@ -1054,6 +1054,7 @@ class FatturaElettronica implements \Stringable
         // Rivalsa
         $id_rivalsa_inps = null;
         $totale_rivalsa_inps = 0;
+        $imponibile_rivalsa_inps = 0;
 
         foreach ($righe as $riga) {
             if (!empty($riga['id_ritenuta_acconto']) and empty($riga['is_descrizione'])) {
@@ -1064,6 +1065,7 @@ class FatturaElettronica implements \Stringable
             if (!empty($riga['id_rivalsa_inps']) and empty($riga['is_descrizione'])) {
                 $id_rivalsa_inps = $riga['id_rivalsa_inps'];
                 $totale_rivalsa_inps += $riga['rivalsa_inps'];
+                $imponibile_rivalsa_inps += $riga->totale_imponibile;
                 $aliquota_iva_rivalsa_inps = $riga['id_iva'];
             }
         }
@@ -1109,7 +1111,7 @@ class FatturaElettronica implements \Stringable
                 'TipoCassa' => setting('Tipo Cassa Previdenziale'),
                 'AlCassa' => $percentuale,
                 'ImportoContributoCassa' => $totale_rivalsa_inps,
-                'ImponibileCassa' => $documento->imponibile - $documento->sconto,
+                'ImponibileCassa' => round($imponibile_rivalsa_inps, 2),
                 'AliquotaIVA' => $iva['percentuale'],
             ];
 

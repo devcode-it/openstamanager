@@ -23,7 +23,6 @@ namespace Modules\Fatture\Gestori;
 use Modules\Fatture\Components;
 use Modules\Fatture\Fattura;
 use Modules\Iva\Aliquota;
-use Modules\Rivalse\RivalsaINPS;
 
 /**
  * Classe dedicata alla gestione del Bollo per la Fattura, compreso il calcolo del relativo valore e la generazione dinamica della riga associata.
@@ -74,14 +73,6 @@ class Bollo
         $addebita_bollo = $this->fattura->addebita_bollo;
         $marca_da_bollo = $this->getBollo();
 
-        $cassa_pred = [];
-        if (setting('Cassa previdenziale predefinita')) {
-            $cassa_pred = RivalsaINPS::find(setting('Cassa previdenziale predefinita'))?->only(['percentuale']) ?? [];
-        }
-
-        // Verifico se la fattura ha righe con rivalsa applicata, esclusa la marca da bollo
-        $rivalsa = ($this->fattura->rivalsa_inps > 0 && $this->fattura->rivalsa_inps != (setting('Importo marca da bollo') * $cassa_pred['percentuale'] / 100)) ? 1 : 0;
-
         // Rimozione riga bollo se nullo
         if (empty($addebita_bollo) || empty($marca_da_bollo)) {
             if (!empty($riga)) {
@@ -99,17 +90,18 @@ class Bollo
         if (empty($riga)) {
             $riga = Components\Riga::build($this->fattura);
         }
-        $riga->id_iva = Aliquota::where('name', 'Escluso art. 15')->value('id');
+        // Dalla 2.11.4 l'aliquota "Escluso art. 15" è sostituita da "Escluso art. 29 D.Lgs. 10/2026"
+        $riga->id_iva = Aliquota::whereNull('deleted_at')
+            ->whereIn('name', ['Escluso art. 29 D.Lgs. 10/2026', 'Escluso art. 15'])
+            ->value('id');
         $riga->prezzo_unitario = $marca_da_bollo;
         $riga->qta = 1;
         $riga->descrizione = setting('Descrizione addebito bollo');
         $riga->id_conto = setting('Conto predefinito per la marca da bollo');
         $riga->id_documento = $this->fattura->id;
 
-        // Applico la rivalsa alla marca da bollo se previsto
-        if ((setting('Regime Fiscale') == 'RF19') && (!empty(setting('Cassa previdenziale predefinita')))) {
-            $riga['id_rivalsa_inps'] = $rivalsa ? setting('Cassa previdenziale predefinita') : '';
-        }
+        // La marca da bollo è esclusa dalla base imponibile (N1), quindi non concorre alla rivalsa
+        $riga->id_rivalsa_inps = null;
 
         $riga->save();
 

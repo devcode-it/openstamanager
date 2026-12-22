@@ -22,6 +22,8 @@ include_once __DIR__.'/../../core.php';
 
 $v_iva = [];
 $v_totale = [];
+$v_imponibile = [];
+$v_rivalsa = [];
 
 $prezzi_ivati = setting('Utilizza prezzi di vendita comprensivi di IVA');
 
@@ -99,7 +101,8 @@ foreach ($righe as $riga) {
     ++$num;
     $r = $riga->toArray();
 
-    $v_totale[$r['desc_iva']] += $riga->totale_imponibile + $riga->rivalsa_inps;
+    $v_imponibile[$r['desc_iva']] += $riga->totale_imponibile;
+    $v_rivalsa[$r['desc_iva']] += $riga->rivalsa_inps;
     $aliquota = $database->fetchOne('SELECT percentuale FROM co_iva WHERE id = '.prepare($riga->id_iva))['percentuale'];
     $v_iva[$r['desc_iva']] += ($riga->totale_imponibile + $riga->rivalsa_inps) * $aliquota / 100;
 
@@ -253,6 +256,11 @@ foreach ($righe as $riga) {
         </tr>';
 
     $autofill->next();
+}
+
+// Imponibile e rivalsa arrotondati separatamente, come nel totale del documento e nella fattura elettronica
+foreach ($v_imponibile as $key => $value) {
+    $v_totale[$key] = round(round($value, 2) + round($v_rivalsa[$key], 2), 2);
 }
 
 $diciture = [];

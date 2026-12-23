@@ -182,3 +182,7 @@ INSERT INTO `zz_tasks_lang` (`id_lang`, `id_record`, `title`) VALUES
 
 -- Widget "Debiti verso fornitori": apertura pop-up con elenco delle rate che compongono l'importo
 UPDATE `zz_widgets` SET `more_link` = './modules/fatture/widgets/debiti.php', `more_link_type` = 'popup' WHERE `zz_widgets`.`name` = 'Debiti verso fornitori';
+
+-- Registrazione risorsa API per gli ultimi movimenti di un articolo
+INSERT INTO `zz_api_resources` (`version`, `type`, `resource`, `class`, `enabled`) VALUES
+('app-v1', 'retrieve', 'movimenti-articolo', 'API\\App\\v1\\MovimentiArticolo', 1);

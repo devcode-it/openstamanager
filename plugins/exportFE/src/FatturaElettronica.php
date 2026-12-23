@@ -1054,6 +1054,7 @@ class FatturaElettronica implements \Stringable
         // Rivalsa
         $id_rivalsa_inps = null;
         $totale_rivalsa_inps = 0;
+        $imponibile_rivalsa_inps = 0;
 
         foreach ($righe as $riga) {
             if (!empty($riga['id_ritenuta_acconto']) and empty($riga['is_descrizione'])) {
@@ -1064,6 +1065,7 @@ class FatturaElettronica implements \Stringable
             if (!empty($riga['id_rivalsa_inps']) and empty($riga['is_descrizione'])) {
                 $id_rivalsa_inps = $riga['id_rivalsa_inps'];
                 $totale_rivalsa_inps += $riga['rivalsa_inps'];
+                $imponibile_rivalsa_inps += $riga->totale_imponibile;
                 $aliquota_iva_rivalsa_inps = $riga['id_iva'];
             }
         }
@@ -1109,7 +1111,7 @@ class FatturaElettronica implements \Stringable
                 'TipoCassa' => setting('Tipo Cassa Previdenziale'),
                 'AlCassa' => $percentuale,
                 'ImportoContributoCassa' => $totale_rivalsa_inps,
-                'ImponibileCassa' => $documento->imponibile - $documento->sconto,
+                'ImponibileCassa' => round($imponibile_rivalsa_inps, 2),
                 'AliquotaIVA' => $iva['percentuale'],
             ];
 
@@ -1687,7 +1689,8 @@ class FatturaElettronica implements \Stringable
         // Riepiloghi per IVA per percentuale
         $riepiloghi_percentuale = $righe->filter(fn ($item, $key) => $item->aliquota != null && $item->aliquota->codice_natura_fe == null)->groupBy(fn ($item, $key) => $item->aliquota->percentuale);
         foreach ($riepiloghi_percentuale as $riepilogo) {
-            $totale = round($riepilogo->sum('totale_imponibile') + $riepilogo->sum('rivalsa_inps'), 2);
+            // Imponibile e rivalsa arrotondati separatamente, come nel totale del documento
+            $totale = round(round($riepilogo->sum('totale_imponibile'), 2) + round($riepilogo->sum('rivalsa_inps'), 2), 2);
             $imposta = round($riepilogo->sum('iva') + $riepilogo->sum('iva_rivalsa_inps'), 2);
 
             $dati = $riepilogo->first()->aliquota;
@@ -1719,7 +1722,8 @@ class FatturaElettronica implements \Stringable
         // Riepiloghi per IVA per natura
         $riepiloghi_natura = $righe->filter(fn ($item, $key) => $item->aliquota != null && $item->aliquota->codice_natura_fe != null)->groupBy(fn ($item, $key) => $item->aliquota->codice_natura_fe);
         foreach ($riepiloghi_natura as $riepilogo) {
-            $totale = round($riepilogo->sum('totale_imponibile') + $riepilogo->sum('rivalsa_inps'), 2);
+            // Imponibile e rivalsa arrotondati separatamente, come nel totale del documento
+            $totale = round(round($riepilogo->sum('totale_imponibile'), 2) + round($riepilogo->sum('rivalsa_inps'), 2), 2);
             $imposta = round($riepilogo->sum('iva') + $riepilogo->sum('iva_rivalsa_inps'), 2);
 
             $dati = $riepilogo->first()->aliquota;

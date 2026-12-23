@@ -23,11 +23,6 @@ if (!$is_last_page) {
 }
 
 $imponibile = 0;
-$totale_scontato = 0;
-foreach ($v_totale as $key => $v) {
-    $totale_scontato += $v;
-}
-$totale_scontato = round($totale_scontato, $d_totali);
 
 $sconto = 0;
 foreach ($righe as $riga) {
@@ -38,6 +33,10 @@ $rivalsa = 0;
 foreach ($righe as $riga) {
     $rivalsa += floatval($riga->rivalsa_inps);
 }
+$rivalsa = round($rivalsa, 2);
+
+// Imponibile e rivalsa arrotondati separatamente, come nel totale del documento
+$totale_scontato = round(round(array_sum($v_imponibile), 2) + $rivalsa, $d_totali);
 $imponibile = $totale_scontato + $sconto - $rivalsa;
 $totale_imponibile = $totale_scontato;
 

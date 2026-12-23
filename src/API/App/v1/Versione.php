@@ -28,6 +28,11 @@ use API\Resource;
  */
 class Versione extends Resource implements RetrieveInterface
 {
+    /**
+     * {@inheritdoc}
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
     public function retrieve($request)
     {
         return [

@@ -36,12 +36,17 @@ class MovimentiArticolo extends Resource implements RetrieveInterface
 
     /**
      * Rifiuta gli utenti senza accesso al modulo Articoli.
+     *
+     * {@inheritdoc}
      */
     public function open($request)
     {
         return !in_array(Module::where('name', 'Articoli')->first()->permission, ['r', 'rw']);
     }
 
+    /**
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
     public function retrieve($request)
     {
         $articolo = Articolo::find($request['id_articolo'] ?? null);

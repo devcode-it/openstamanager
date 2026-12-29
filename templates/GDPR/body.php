@@ -152,7 +152,6 @@ echo "
         </td>
     </tr>
 </table>
-<div class='gdpr-page-break'></div>
 <table class='table gdpr-table' autosize='0'>
     <tr>
         <th class='gdpr-section-header'>
@@ -392,9 +391,5 @@ echo "
     width: 30%;
     padding: 0;
     text-align: center;
-}
-
-.gdpr-page-break {
-    page-break-before: always;
 }
 </style>';

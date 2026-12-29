@@ -340,7 +340,7 @@ if ($options['pricing']) {
         </td>
 
         <th colspan="2" class="text-right">
-            <b>'.moneyFormat($totale_imponibile, $d_totali).'</b>
+            <b>'.moneyFormat($show_maggiorazione ? $imponibile : $totale_imponibile, $d_totali).'</b>
         </th>
     </tr>';
 

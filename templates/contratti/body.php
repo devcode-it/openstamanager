@@ -291,7 +291,7 @@ if (($options['pricing'] && !isset($options['hide-total'])) || $options['show-on
         </td>
 
         <th colspan="'.($options['show-only-total'] ? (($has_image) ? ($options['no-iva'] ? 1 : 2) : 1) : (($has_image) ? 3 : 2)).'" class="text-right">
-            <b>'.moneyFormat($totale_imponibile, $d_totali).'</b>
+            <b>'.moneyFormat($show_maggiorazione ? $imponibile : $totale_imponibile, $d_totali).'</b>
         </th>
     </tr>';
 
